@@ -1295,6 +1295,53 @@ test('nutrienti: singolare nel riquadro con un solo nutriente raggiunto', async 
   assert(/1 nutriente raggiunto/.test(t), t);
 });
 
+/* ---------- Aspetto Apple (linee guida HIG) ---------- */
+const CONTRAST = () => { const lum = c => { const m = c.match(/[\d.]+/g).map(Number); return m.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0); };
+  window.__cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const probe = (cls, prop) => { const e = document.createElement(cls[0]); if (cls[1]) e.className = cls[1]; document.querySelector('main').appendChild(e); const v = getComputedStyle(e)[prop]; e.remove(); return v; };
+  const bg = getComputedStyle(document.body).backgroundColor, card = probe(['div', 'panel'], 'backgroundColor');
+  const btn = (() => { const e = document.createElement('button'); e.className = 'btn primary'; e.textContent = 'x'; document.querySelector('main').appendChild(e); const cs = getComputedStyle(e), r = [cs.color, cs.backgroundColor]; e.remove(); return r; })();
+  const muted = probe(['span', 'muted'], 'color'), ink = getComputedStyle(document.body).color;
+  return { btn: __cr(btn[0], btn[1]), mutedCard: __cr(muted, card), mutedBg: __cr(muted, bg), ink: __cr(ink, card) }; };
+test('apple: 5 schede in basso e il profilo dal pulsante in alto', async p => {
+  assertEq(await ev(p, () => [document.querySelectorAll('nav.tabs a').length, !!document.querySelector('header.top a.avatar[href="#profilo"]')]), [5, true]);
+  await p.click('header.top a.avatar'); await p.waitForTimeout(150);
+  assertEq(await ev(p, () => [location.hash, !document.getElementById('v-profilo').hidden, document.querySelector('header.top a.avatar').getAttribute('aria-current')]), ['#profilo', true, 'page']);
+});
+test('apple: testo a 17 px e campi che non fanno zoomare iPhone', async p => {
+  await ev(p, () => { location.hash = 'ricette'; }); await p.waitForTimeout(150);
+  assertEq(await ev(p, () => [getComputedStyle(document.body).fontSize, ...['#search', '#pantry'].map(s => parseFloat(getComputedStyle(document.querySelector(s)).fontSize) >= 16)]), ['17px', true, true]);
+});
+test('apple: font di sistema, niente font scaricati', async p => {
+  assertEq(await ev(p, () => [!!document.querySelector('link[href*="fonts.googleapis"]'), /-apple-system|system-ui/.test(getComputedStyle(document.body).fontFamily), /Inter|Bricolage/.test(getComputedStyle(document.body).fontFamily)]), [false, true, false]);
+});
+test('apple: contrasti sufficienti in chiaro e in scuro', async p => {
+  for (const scheme of ['light', 'dark']) {
+    await p.emulateMedia({ colorScheme: scheme }); await p.waitForTimeout(50);
+    const c = await ev(p, CONTRAST);
+    assert(c.btn >= 4.5 && c.mutedCard >= 4.5 && c.mutedBg >= 4.5 && c.ink >= 7, scheme + ' ' + JSON.stringify(c));
+  }
+});
+test('apple: barre in vetro (sfocate) sopra il contenuto', async p => {
+  assertEq(await ev(p, () => [['nav.tabs'], ['header.top', '::before']].map(([s, ps]) => { const cs = getComputedStyle(document.querySelector(s), ps); return /blur/.test(cs.backdropFilter || cs.webkitBackdropFilter || ''); })), [true, true]);
+  assert(await ev(p, () => document.querySelector('nav.tabs').getBoundingClientRect().bottom > innerHeight - 60), 'barra delle schede non in fondo');
+});
+test('apple: in Ricette le ricette si vedono subito', async p => {
+  await ev(p, () => { location.hash = 'ricette'; }); await p.waitForTimeout(200);
+  const r = await ev(p, () => { const c = document.querySelector('#cards .card'), nav = document.querySelector('nav.tabs').getBoundingClientRect(); return [Math.round(c.getBoundingClientRect().bottom), Math.round(nav.top)]; });
+  assert(r[0] <= r[1], 'prima ricetta finisce a ' + r[0] + ', barra a ' + r[1]);
+});
+test('apple: titolo grande in ogni sezione', async p => {
+  const r = [];
+  for (const v of ['piano', 'oggi', 'ricette', 'allenamento', 'consigli', 'profilo']) { await ev(p, v => { location.hash = v; }, v); await p.waitForTimeout(120);
+    r.push(await ev(p, v => { const h = document.querySelector('#v-' + v + ' .ltitle'); return h ? parseFloat(getComputedStyle(h).fontSize) >= 28 : v; }, v)); }
+  assertEq(r, [true, true, true, true, true, true]);
+});
+test('apple: niente maiuscolo forzato nelle etichette', async p => {
+  await ev(p, () => { location.hash = 'piano'; }); await p.waitForTimeout(150);
+  assertEq(await ev(p, () => [...document.querySelectorAll('.eyebrow,.meal .slot,.badge')].filter(e => getComputedStyle(e).textTransform === 'uppercase').length), 0);
+});
+
 module.exports = { test, ev, assert, assertEq, keyOf, REAL };
 
 (async () => {

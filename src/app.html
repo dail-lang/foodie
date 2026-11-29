@@ -1,37 +1,40 @@
 <title>Foodie</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: app a schede (Piano, Ricette, Consigli, Profilo), colonna centrale 960px, giorni del piano in griglia che diventa una colonna su telefono */
+/* Aspetto Apple (HIG): grigi di sistema, un solo colore per le azioni (l'arancio dell'icona), verde/giallo/rosso solo per lo stato; font di sistema, numeri e titoli arrotondati */
 :root{
-  --bg:#F4F6F1; --surface:#FFFFFF; --sunk:#E9EDE5; --line:#D5DCCF;
-  --ink:#1C2620; --muted:#5B675F;
-  --basil:#2E6A4C; --basil-ink:#FFFFFF; --basil-soft:#DCEBE1;
-  --saffron:#C98A12; --saffron-soft:#F7E7C2;
-  --tomato:#B8442F;
-  --c-col:#C98A12; --c-pra:#2E6A4C; --c-cen:#3D5A99; --c-spu:#8A5A9E;
-  --basil-text:#1F5139; --col-soft:#F8EBCB; --pra-soft:#DCEBE1; --cen-soft:#E3E9F6; --spu-soft:#F0E6F4; --accent:#F7A93B; --shadow:0 1px 2px rgb(28 38 32 / .06), 0 4px 14px rgb(28 38 32 / .06);
-  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
-  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --r:12px;
+  --bg:#F2F2F7; --surface:#FFFFFF; --sunk:#EDEDF2; --line:#D1D1D6; --fill:rgb(120 120 128 / .14); --glass:rgb(249 249 251 / .86);
+  --ink:#0B0B0C; --muted:#636366;
+  --basil:#C9450C; --basil-ink:#FFFFFF; --basil-soft:#FDEBE1; --basil-text:#A83A0A;
+  --good:#248A3D; --warn:#E0A000; --bad:#D70015; --seg-on:#FFFFFF;
+  --saffron:#E0A000; --saffron-soft:#FFF4D6;
+  --tomato:#D70015;
+  --c-col:#E0A000; --c-pra:#0A8A9E; --c-cen:#5856D6; --c-spu:#D63384;
+  --col-soft:#FFF4D6; --pra-soft:#DDF2F5; --cen-soft:#EAEAFB; --spu-soft:#FBE6F0; --accent:#C9450C; --shadow:none;
+  --display:ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, "Helvetica Neue", Roboto, sans-serif;
+  --body:-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", Roboto, sans-serif;
+  --r:16px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#121814; --surface:#1A221D; --sunk:#222C25; --line:#334037;
-  --ink:#E7EDE8; --muted:#9AA79F;
-  --basil:#6FBF93; --basil-ink:#0E1A13; --basil-soft:#1F3829;
-  --saffron:#E8B04A; --saffron-soft:#3A2E14; --tomato:#E77A63;
-  --c-col:#E8B04A; --c-pra:#6FBF93; --c-cen:#8FA8E8; --c-spu:#C79BDB;
-  --basil-text:#C5EBD5; --col-soft:#3A2E14; --pra-soft:#27523C; --cen-soft:#1F2840; --spu-soft:#2C2236; --accent:#F2B04F; --shadow:0 1px 2px rgb(0 0 0 / .3), 0 4px 14px rgb(0 0 0 / .25);
+  --bg:#000000; --surface:#1C1C1E; --sunk:#2C2C2E; --line:#38383A; --fill:rgb(120 120 128 / .3); --glass:rgb(28 28 30 / .86);
+  --ink:#FFFFFF; --muted:#98989F;
+  --basil:#FF9248; --basil-ink:#1A0B02; --basil-soft:#3A2416; --basil-text:#FFB27F;
+  --good:#30D158; --warn:#FFD60A; --bad:#FF453A; --seg-on:#636366;
+  --saffron:#FFD60A; --saffron-soft:#3A3014;
+  --tomato:#FF453A;
+  --c-col:#FFD60A; --c-pra:#40C8E0; --c-cen:#7D7AFF; --c-spu:#FF6FA8;
+  --col-soft:#3A3014; --pra-soft:#14323A; --cen-soft:#24233F; --spu-soft:#3A1D2B; --accent:#FF9248; --shadow:none;
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#121814; --surface:#1A221D; --sunk:#222C25; --line:#334037;
-  --ink:#E7EDE8; --muted:#9AA79F;
-  --basil:#6FBF93; --basil-ink:#0E1A13; --basil-soft:#1F3829;
-  --saffron:#E8B04A; --saffron-soft:#3A2E14; --tomato:#E77A63;
-  --c-col:#E8B04A; --c-pra:#6FBF93; --c-cen:#8FA8E8; --c-spu:#C79BDB;
-  --basil-text:#C5EBD5; --col-soft:#3A2E14; --pra-soft:#27523C; --cen-soft:#1F2840; --spu-soft:#2C2236; --accent:#F2B04F; --shadow:0 1px 2px rgb(0 0 0 / .3), 0 4px 14px rgb(0 0 0 / .25);
+  --bg:#000000; --surface:#1C1C1E; --sunk:#2C2C2E; --line:#38383A; --fill:rgb(120 120 128 / .3); --glass:rgb(28 28 30 / .86);
+  --ink:#FFFFFF; --muted:#98989F;
+  --basil:#FF9248; --basil-ink:#1A0B02; --basil-soft:#3A2416; --basil-text:#FFB27F;
+  --good:#30D158; --warn:#FFD60A; --bad:#FF453A; --seg-on:#636366;
+  --saffron:#FFD60A; --saffron-soft:#3A3014;
+  --tomato:#FF453A;
+  --c-col:#FFD60A; --c-pra:#40C8E0; --c-cen:#7D7AFF; --c-spu:#FF6FA8;
+  --col-soft:#3A3014; --pra-soft:#14323A; --cen-soft:#24233F; --spu-soft:#3A1D2B; --accent:#FF9248; --shadow:none;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -507,6 +510,136 @@ body.cooking #timer-dock{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
   #timer-dock{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .top .wrap{padding-block:12px}
 }
+/* ===== Aspetto Apple (HIG): superfici senza ombre, testo 17 px, titoli grandi, barre in vetro, fogli dal basso ===== */
+body{font-size:17px;line-height:1.42;letter-spacing:-.012em;background:var(--bg)}
+body::before{display:none}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em}
+.ltitle{font-family:var(--display);font-size:2.125rem;line-height:1.15;font-weight:800;letter-spacing:-.025em;margin:0}
+.lt-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.lt-row .muted{font-size:.9375rem}
+.eyebrow,.slots,.meal .slot,.next-t small,.aisle h3,.pt th,.qt th,.wl,.toast small,.nutbox h4,.vg-res h4,.badge{text-transform:none;letter-spacing:0}
+.eyebrow{font-size:.8125rem;font-weight:600;color:var(--muted)}
+.meal .slot,.slots,.next-t small{font-size:.8125rem;font-weight:600}
+.badge{font-size:.75rem;padding:2px 9px;vertical-align:2px;background:var(--basil);color:var(--basil-ink)}
+.muted{color:var(--muted)}
+.num,.kcal,.stat .v,.ck-timer,.tpill b{font-family:var(--display);font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--basil) 70%,transparent);outline-offset:2px}
+
+/* superfici: niente bordi né ombre, angoli continui */
+.day,.card,.panel,.goal,.tip,.wo,.shop,.cov,.form,.stat,.tcard,.vg-item,.qrow,.nrow,.offpick,.next,.empty{box-shadow:none;border:0;border-radius:var(--r);background:var(--surface)}
+.empty{border:0}
+.day.today{box-shadow:none}
+.card:hover,.tcard:hover,.next:hover,.nrow:hover,.offpick:hover{transform:none;border-color:transparent;background:color-mix(in srgb,var(--surface) 94%,var(--ink))}
+.note{background:var(--fill);border-radius:12px;color:var(--muted);font-size:.9375rem}
+.note b{color:var(--ink)}
+.myth,.tday,.hello,.pantry,.ck-use,.rnut,.hint{background:var(--surface);border-radius:var(--r)}
+.hello{background:var(--surface)}
+.tday{background:var(--surface)}
+.rule,.panel .stat,.badge-card,.setrow{background:var(--fill)}
+.setrow.ok{background:color-mix(in srgb,var(--good) 18%,transparent)}
+.bar{background:var(--fill);height:6px;border-radius:3px}
+.bar.big{height:8px;border-radius:4px}
+.meal,.items li,.ex li,.ing li,.nlist li,.pt th,.pt td,.qt th,.qt td{border-color:var(--line)}
+.meal{border-top-width:.5px}
+.ing li{border-bottom-style:solid;border-bottom-width:.5px}
+.meal .name:hover{color:var(--basil);text-decoration:none}
+
+/* pulsanti: pieno arancio per l'azione principale, grigio con testo arancio per le altre */
+.btn{min-height:44px;padding:10px 20px;border:0;border-radius:999px;background:var(--fill);color:var(--basil);font-size:1rem;font-weight:600}
+.btn:hover{border-color:transparent;filter:brightness(.96)}
+.btn.primary{background:var(--basil);color:var(--basil-ink)}
+.btn.small{min-height:36px;padding:7px 15px;font-size:.9375rem}
+.btn.big{min-height:50px;font-size:1.0625rem}
+.icon-btn{background:var(--fill);border:0;color:var(--ink);width:36px;height:36px}
+.icon-btn:hover{border-color:transparent;filter:brightness(.96)}
+.icon-btn.add{width:44px;height:44px;background:var(--basil);color:var(--basil-ink)}
+.icon-btn[aria-pressed="true"]{color:var(--bad);border:0}
+.swap{background:var(--fill);color:var(--basil);border:0;width:36px;height:36px}
+.tick{border:2px solid var(--line);color:var(--good)}
+.tick.on{background:var(--good);border-color:var(--good);color:#fff}
+.qstep{border:0;background:var(--fill);color:var(--basil)}
+.linkbtn{color:var(--basil);text-decoration:none;font-weight:500;font-size:1rem}
+main a:not(.btn){color:var(--basil);text-decoration:none;font-weight:600}
+.rchip{background:var(--fill);color:var(--ink)}
+.chip{border:0;background:var(--fill);color:var(--ink);min-height:36px;padding:7px 14px;font-size:.9375rem;font-weight:500;white-space:nowrap}
+.chip:hover{border-color:transparent}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;margin-right:-16px;padding-right:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips.scroll::-webkit-scrollbar{display:none}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px}
+.seg button{flex:1;border-radius:8px;min-height:32px;color:var(--ink);font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--seg-on);font-weight:600;box-shadow:0 2px 6px rgb(0 0 0 / .12)}
+.dchip{border:0;background:var(--surface);border-radius:14px}
+.dchip.is-today{color:var(--basil)}
+.dchip small{color:var(--basil)}
+.dchip[aria-pressed="true"]{background:var(--basil);color:var(--basil-ink)}
+.dchip[aria-pressed="true"] small{color:var(--basil-ink)}
+.wd{border:0}.wd.on{background:var(--basil);color:var(--basil-ink)}.wd.walk{background:var(--basil-soft)}
+.pill,.tag.ok,.aib,.pill.ai{background:var(--fill);color:var(--ink)}
+.tag{background:var(--fill);color:var(--muted);font-size:.75rem}
+.streak{background:var(--fill)}
+
+/* campi: grigi, senza bordo, 17 px (iPhone non fa lo zoom) */
+.search,.field input,.field select,.field textarea,.pantry-in,.qg,.setrow input{background:var(--fill);border:0;border-radius:12px;font-size:17px;min-height:44px;color:var(--ink)}
+.search{padding:10px 14px 10px 38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px center}
+.pantry-in{padding-left:14px;background-image:none}
+.pantry{padding:12px 14px;display:grid;gap:8px}
+.pantry summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;min-height:28px}
+.pantry summary::-webkit-details-marker{display:none}
+.pantry summary::after{content:"›";margin-left:auto;color:var(--muted);font-size:1.3rem;line-height:1;transition:transform .2s}
+.pantry[open] summary::after{transform:rotate(90deg)}
+.pantry label{font-size:.9375rem}
+.field label,fieldset.field legend{font-size:.9375rem;color:var(--muted);font-weight:500}
+
+/* barra in alto: vetro, logo piccolo al centro, profilo a destra */
+header.top{top:0;padding-top:env(safe-area-inset-top,0px);background:transparent;box-shadow:0 .5px 0 var(--line);isolation:isolate}
+/* il vetro sta su un livello a parte: un filtro sulla barra stessa intrappolerebbe la barra delle schede (position:fixed) */
+header.top::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.top .wrap{position:relative;padding-block:6px;min-height:52px}
+.brand svg{width:28px;height:28px;border-radius:7px}
+.brand h1{font-family:var(--display);font-size:1.0625rem;font-weight:700;letter-spacing:-.01em}
+.avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:999px;background:var(--fill);color:var(--ink);flex:none;text-decoration:none}
+.avatar[aria-current="page"]{background:var(--basil);color:var(--basil-ink)}
+nav.tabs{background:var(--fill)}
+nav.tabs a{color:var(--ink)}
+nav.tabs a[aria-current="page"]{background:var(--surface);color:var(--basil)}
+main{padding-top:14px}
+section.view{gap:18px}
+
+/* fogli dal basso */
+.overlay,.scan{background:rgb(0 0 0 / .4)}
+.sheet,.scan-box{border-radius:22px}
+@media (max-width:700px){
+  .top .wrap{justify-content:center;flex-wrap:nowrap}
+  .avatar{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%)}
+  nav.tabs{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));padding:5px;border-radius:32px;gap:0;
+    background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 0 0 .5px var(--line), 0 10px 30px rgb(0 0 0 / .14)}
+  nav.tabs a{border-radius:27px;padding:7px 2px 6px;min-height:54px;font-size:.6875rem;font-weight:600;color:var(--ink);gap:3px}
+  nav.tabs a svg{width:23px;height:23px}
+  nav.tabs a[aria-current="page"]{background:var(--fill);color:var(--basil)}
+  main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+  #timer-dock{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  .overlay{align-items:end;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 0}
+  .sheet{max-width:none;border-radius:22px 22px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+  .scan{place-items:end center;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 0}
+  .scan-box{width:100%;max-width:none;border-radius:22px 22px 0 0;max-height:100%;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  .ltitle{font-size:2rem}
+}
+@media (min-width:701px){
+  .top .wrap{gap:20px}
+  .avatar{margin-left:4px}
+  nav.tabs{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .sheet,.scan.on .scan-box{animation:sheetup .28s cubic-bezier(.2,.8,.2,1)}
+  @keyframes sheetup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+}
+@media (prefers-reduced-transparency:reduce){
+  header.top::before,nav.tabs{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-contrast:more){
+  :root{--muted:#3A3A3C;--line:#8E8E93}
+}
 </style>
 
 <header class="top">
@@ -534,8 +667,8 @@ body.cooking #timer-dock{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
       <a href="#ricette" data-v="ricette"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-2 1.8-3 4-3s4 1 4 3"/></svg><span>Ricette</span></a>
       <a href="#allenamento" data-v="allenamento"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3 10v4M21 10v4M6.5 12h11"/></svg><span>Allenati</span></a>
       <a href="#consigli" data-v="consigli"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 4 10.5c-.8.8-1 1.5-1 2.5H9c0-1-.2-1.7-1-2.5A6 6 0 0 1 12 3z"/></svg><span>Consigli</span></a>
-      <a href="#profilo" data-v="profilo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Profilo</span></a>
     </nav>
+    <a class="avatar" href="#profilo" aria-label="Profilo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></a>
   </div>
 </header>
 
@@ -1771,7 +1904,7 @@ function nutDetailHTML(st,T,k){
 }
 function nutListHTML(st,T){
   const rows=nutRows(st,T), avgCov=rows.filter(r=>r.has).reduce((s,r)=>s+st.cover[r.i],0)/Math.max(1,rows.filter(r=>r.has).length), poor=rows.filter(r=>!r.has).length;
-  const row=r=>{ const w=Math.min(100,r.pct), col=r.lim?(r.pct>100?'var(--tomato)':'var(--basil)'):(r.pct>=100?'var(--basil)':r.pct>=60?'var(--saffron)':'var(--tomato)');
+  const row=r=>{ const w=Math.min(100,r.pct), col=r.lim?(r.pct>100?'var(--bad)':'var(--good)'):(r.pct>=100?'var(--good)':r.pct>=60?'var(--warn)':'var(--bad)');
     return `<button class="nrow" data-nk="${r.k}"><span class="nn">${esc(NUT_INFO[r.k].n)}</span>
       ${r.has?`<span class="bar"><i style="width:${w}%;background:${col}"></i></span><span class="num nv">${nutFmt(r.v)}/${nutFmt(r.t)} ${NUT_INFO[r.k].u} · ${Math.round(r.pct)}%</span>`:`<span class="muted nv">${r.part?'dati insufficienti':'dati in arrivo'}</span>`}</button>`; };
   return `${st.mode==='week'?`<p class="muted" style="margin:0">Media degli ultimi 7 giorni con pasti segnati${st.days?` (${st.days} giorni)`:''}.</p>`:''}
@@ -1866,15 +1999,15 @@ function scoreTip(sc,c,L){
 }
 function scoreBlock(D,c){
   const L=peekLog(D), sc=dayScore(L,c,isTrainDay(D)), st=streaks(todayKey()), v=sc?sc.score:null;
-  const R0=34, C=2*Math.PI*R0, col=v==null?'var(--line)':v>=70?'var(--basil)':v>=40?'var(--saffron)':'var(--tomato)';
+  const R0=34, C=2*Math.PI*R0, col=v==null?'var(--line)':v>=70?'var(--good)':v>=40?'var(--warn)':'var(--bad)';
   const lab={kcal:['Calorie',30],prot:['Proteine',25],water:['Acqua',15],fibre:['Fibre',15],train:['Allenamento',15]};
   return `<div class="panel score"><div class="score-top">
       <svg class="score-ring" viewBox="0 0 80 80" width="92" height="92" role="img" aria-label="Voto ${v==null?'non disponibile':v+' su 100'}"><circle cx="40" cy="40" r="${R0}" fill="none" stroke="var(--sunk)" stroke-width="8"/>
         <circle cx="40" cy="40" r="${R0}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-(v||0)/100)}" transform="rotate(-90 40 40)"/>
-        <text x="40" y="44" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)" font-family="Bricolage Grotesque, sans-serif">${v==null?'–':v}</text></svg>
+        <text x="40" y="44" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)" style="font-family:var(--display)">${v==null?'–':v}</text></svg>
       <div class="score-t"><div class="eyebrow">Voto del giorno</div><p style="margin:0">${scoreTip(sc,c,L)}</p>
         <div class="row" style="gap:6px"><span class="streak">${FLAME} Serie: <b class="num">${st.logged}</b> ${st.logged===1?'giorno':'giorni'}</span><span class="pill">${st.good} di fila nell'obiettivo</span></div></div></div>
-    ${sc?`<div class="sparts">${Object.entries(lab).map(([k,[n,m]])=>`<div><span>${n}</span><div class="bar"><i style="width:${Math.round(sc.parts[k]/m*100)}%;background:var(--basil)"></i></div><span class="num">${Math.round(sc.parts[k])}/${m}</span></div>`).join('')}</div>`:''}
+    ${sc?`<div class="sparts">${Object.entries(lab).map(([k,[n,m]])=>`<div><span>${n}</span><div class="bar"><i style="width:${Math.round(sc.parts[k]/m*100)}%;background:var(--good)"></i></div><span class="num">${Math.round(sc.parts[k])}/${m}</span></div>`).join('')}</div>`:''}
   </div>`;
 }
 function trainBlock(D){
@@ -2133,7 +2266,7 @@ function viewPiano(){
     }).join('');
     return `<article class="day ${d===TI?'today':''}" ${!ui.pweek&&d!==ui.pday?'hidden':''}><div class="day-h"><h3>${DAYS[d]}${d===TI?' <span class="badge">Oggi</span>':''}</h3><span class="tot num">${Math.round(tot).toLocaleString('it-IT')} kcal</span></div>${rows}${profile.sf?`<div class="boost"><b>Extra superfood:</b> ${esc(BOOST[d])}</div>`:''}</article>`;
   }).join('');
-  el.innerHTML = `
+  el.innerHTML = `<h2 class="ltitle">Piano</h2>
     ${profile.esempio?`<div class="note"><b>Piano di esempio</b> per un uomo di 30 anni, 72 kg, obiettivo ricomposizione. <a href="#profilo">Inserisci i tuoi dati</a> per avere le tue calorie.</div>`:''}
     ${goalBlock()}
     ${strip}
@@ -2154,7 +2287,7 @@ function covBlock(){
   const c = coverage(plan.days);
   const rows = Object.entries(NUTR).map(([k,n])=>{
     const ok = c[k]>=n.w, pct=Math.min(100,Math.round(c[k]/n.w*100));
-    return `<div class="cov-r"><span class="cov-n" title="${esc(n.why)}">${n.n}</span><div class="bar"><i style="width:${pct}%;background:${ok?'var(--basil)':'var(--saffron)'}"></i></div><span class="num cov-v">${c[k]}/${n.w}</span></div>`;
+    return `<div class="cov-r"><span class="cov-n" title="${esc(n.why)}">${n.n}</span><div class="bar"><i style="width:${pct}%;background:${ok?'var(--good)':'var(--warn)'}"></i></div><span class="num cov-v">${c[k]}/${n.w}</span></div>`;
   }).join('');
   const vegan = profile.dieta==='vegan';
   return `<details class="cov" ${profile.sf?'open':''}><summary><b>Nutrienti della settimana</b> <span class="muted">· pasti che sono una buona fonte, rispetto all'obiettivo</span></summary>
@@ -2234,14 +2367,15 @@ function viewRicette(){
   const slotChips = [['tutti','Tutte'],...SLOTS.map(s=>[s[0],s[2]])].map(([v,l])=>`<button class="chip" data-slot="${v}" aria-pressed="${ui.slot===v}">${l}</button>`).join('');
   const fltChips = [['ai','Antinfiammatoria'],['sgarro','Sgarri sani'],['superfood','Superfood (5+ nutrienti)'],['veloce','≤ 15 min'],['proteico','Proteica'],['veg','Vegetariana'],['vegan','Vegana'],['pesce','Pesce'],['legumi','Legumi'],['gf','Senza glutine'],['fav','Preferite'],['mia','Le mie']].map(([v,l])=>`<button class="chip" data-flt="${v}" aria-pressed="${ui.flt.has(v)}">${l}</button>`).join('');
   el.innerHTML = `
-    <div class="row" style="align-items:end"><div style="margin-right:auto"><div class="eyebrow">${R.length} ricette veloci e bilanciate</div><h2 style="font-size:1.6rem">Ricette</h2></div>
-      <button class="btn primary" data-act="addform">+ Aggiungi la tua ricetta</button></div>
+    <div class="lt-row"><div><h2 class="ltitle">Ricette</h2><div class="muted">${R.length} ricette veloci e bilanciate</div></div>
+      <button class="icon-btn add" data-act="addform" aria-label="Aggiungi la tua ricetta"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <div class="filters">
-      <input class="search" id="search" type="search" placeholder="Cerca un piatto o un ingrediente (es. ceci, salmone)" value="${esc(ui.q)}" aria-label="Cerca ricette">
-      <div class="pantry"><label for="pantry"><b>Cosa hai in casa?</b> Scrivilo come ti viene, anche senza virgole: ti dico cosa puoi cucinare e cosa ti manca. Olio, sale, pepe e spezie li do per scontati.</label>
-        <textarea id="pantry" class="search pantry-in" rows="2" placeholder="es. ho delle uova, un po' di spinaci, pane e yogurt greco" autocomplete="off">${esc(ui.pantry)}</textarea></div>
-      <div class="chips" role="group" aria-label="Pasto">${slotChips}</div>
-      <div class="chips" role="group" aria-label="Filtri">${fltChips}</div>
+      <input class="search" id="search" type="search" placeholder="Piatto o ingrediente" value="${esc(ui.q)}" aria-label="Cerca ricette">
+      <div class="chips scroll" role="group" aria-label="Pasto">${slotChips}</div>
+      <div class="chips scroll" role="group" aria-label="Filtri">${fltChips}</div>
+      <details class="pantry" ${ui.pantry?'open':''}><summary><b>Cosa hai in casa?</b> <span class="muted">Ti dico cosa puoi cucinare</span></summary>
+        <label for="pantry" class="muted">Scrivilo come ti viene, anche senza virgole: ti dico cosa puoi cucinare e cosa ti manca. Olio, sale, pepe e spezie li do per scontati.</label>
+        <textarea id="pantry" class="search pantry-in" rows="2" placeholder="es. ho delle uova, un po' di spinaci, pane e yogurt greco" autocomplete="off">${esc(ui.pantry)}</textarea></details>
     </div>
     <div id="cards">${cardsHTML()}</div>`;
 }
@@ -2280,14 +2414,14 @@ function viewConsigli(){
   if(ui.cat&&!TIP_CATS.includes(ui.cat)) ui.cat=null;
   if(ui.cat){
     const list=TIPS.map((t,i)=>[t,i]).filter(([t])=>t.cat===ui.cat);
-    el.innerHTML = `<div><button class="linkbtn" data-cat="" style="margin:0">‹ Tutte le categorie</button><h2 style="font-size:1.6rem">${esc(ui.cat)}</h2><p class="muted" style="margin:0">${list.length} consigli</p></div>
+    el.innerHTML = `<div><button class="linkbtn" data-cat="" style="margin:0">‹ Tutte le categorie</button><h2 class="ltitle">${esc(ui.cat)}</h2><p class="muted" style="margin:0">${list.length} consigli</p></div>
       <div class="tips">${list.map(([t,i])=>t.table?`<article class="tip"><h3>${esc(t.t)}</h3><p>${esc(t.b)}</p><button class="btn small" data-tip="${i}">Apri la tabella</button></article>`
         :`<article class="tip"><div class="row" style="gap:6px">${tipLv(t)}</div><h3>${esc(t.t)}</h3><p>${esc(t.b)}</p><span class="src">Fonte: ${esc(t.src)}</span></article>`).join('')}</div>`;
     return;
   }
   const di=ui.tipPick!=null&&TIPS[ui.tipPick]?ui.tipPick:tipOfDay(new Date()), d=TIPS[di];
   el.innerHTML = `
-    <div><div class="eyebrow">Dalle linee guida e dagli studi</div><h2 style="font-size:1.6rem">Consigli</h2></div>
+    <div><div class="eyebrow">Dalle linee guida e dagli studi</div><h2 class="ltitle">Consigli</h2></div>
     <div class="tday"><div class="eyebrow">${ui.tipPick!=null?'Un altro consiglio':'Consiglio del giorno'} · ${esc(d.cat)}</div><h3>${esc(d.t)}</h3><p>${esc(d.b)}</p>
       <div class="row" style="gap:8px"><button class="btn small primary" data-tip="${di}">Leggi</button><button class="btn small" data-act="tipnext">Un altro</button></div></div>
     ${TIP_CATS.map(c=>{ const list=TIPS.map((t,i)=>[t,i]).filter(([t])=>t.cat===c);
@@ -2344,7 +2478,7 @@ function viewProfilo(){
   const c = calc(profile), p = profile;
   const opt = (o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${Array.isArray(l)?l[1]:l}</option>`).join('');
   el.innerHTML = `
-    <div><div class="eyebrow">Calorie e macronutrienti</div><h2 style="font-size:1.6rem">Il tuo profilo</h2>
+    <div><div class="eyebrow">Calorie e macronutrienti</div><h2 class="ltitle">Il tuo profilo</h2>
       ${p.esempio?'<p style="margin:.5rem 0 0"><span class="example">Dati di esempio: sostituiscili con i tuoi</span></p>':''}</div>
     <form class="form" id="pf">
       <div class="field"><label for="f-sesso">Sesso</label><select id="f-sesso" name="sesso">${opt({f:'Donna',m:'Uomo'},p.sesso)}</select></div>
@@ -2563,7 +2697,7 @@ function viewAllenamento(){
   const el = document.getElementById('v-allenamento');
   const w = WK[ui.wk];
   el.innerHTML = `
-    <div><div class="eyebrow">Allenamento di forza</div><h2 style="font-size:1.6rem">Schede</h2></div>
+    <div><div class="eyebrow">Allenamento di forza</div><h2 class="ltitle">Schede</h2></div>
     ${trainBlock(new Date())}
     ${profile.obj==='ricomp'?'<p class="note"><b>Skinny fat:</b> l\'allenamento di forza è la parte più importante. La dieta toglie il grasso, ma solo i pesi (o il corpo libero) costruiscono il muscolo che cambia la forma del corpo.</p>':''}
     ${(dr=>dr&&WK[dr.where]?`<div class="note warn" style="display:grid;gap:8px"><b>Hai un allenamento in corso: ${esc(WK[dr.where].s[dr.si].n)} · ${esc(WK[dr.where].t)}</b><div class="row"><button class="btn primary" data-act="woresume">Riprendi</button><button class="btn" data-act="wodiscard">Scarta</button></div></div>`:'')(store.get('wodraft',null))}
@@ -3330,7 +3464,7 @@ function weekBlock(c){
   const reg=days.filter(x=>x.has), top=c.target*1.3;
   const avg=f=>reg.length?Math.round(reg.reduce((s,x)=>s+x[f],0)/reg.length):0;
   const ok=reg.filter(x=>Math.abs(x.k-c.target)<=c.target*.1&&x.p>=c.prot*.9).length;
-  const cols=days.map(x=>{ const h=Math.min(100,Math.round(x.k/top*100)), col=!x.has?'var(--line)':x.k>c.target*1.1?'var(--tomato)':x.k<c.target*.9?'var(--saffron)':'var(--basil)';
+  const cols=days.map(x=>{ const h=Math.min(100,Math.round(x.k/top*100)), col=!x.has?'var(--line)':x.k>c.target*1.1?'var(--bad)':x.k<c.target*.9?'var(--warn)':'var(--good)';
     return `<button class="wcol ${x.o===ui.dayOff?'sel':''}" data-act="goday" data-off="${x.o}" aria-label="${x.d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric'})}: ${Math.round(x.k)} kcal">
       <span class="wbar"><i style="height:${x.has?Math.max(h,4):4}%;background:${col}"></i><em style="bottom:${Math.round(c.target/top*100)}%"></em></span>
       <span class="wl">${x.d.toLocaleDateString('it-IT',{weekday:'narrow'})}<br><small class="num">${x.d.getDate()}</small></span>${(sc=>`<span class="wsc num">${sc?sc.score:'–'}</span>`)(scoreOf(x.d))}</button>`; }).join('');
@@ -3388,12 +3522,12 @@ function viewOggi(){
   const pr = prog.slice(-12);
   el.innerHTML = `
     <div class="dnav"><button class="icon-btn" data-act="dayprev" aria-label="Giorno precedente">‹</button>
-      <div class="dnav-t"><div class="eyebrow">${off===0?'Diario · oggi':off===1?'Diario · ieri':'Diario · '+off+' giorni fa'}</div><h2 style="font-size:1.5rem;text-transform:capitalize">${D.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}</h2></div>
+      <div class="dnav-t"><h2 class="ltitle">${off===0?'Oggi':off===1?'Ieri':off+' giorni fa'}</h2><div class="muted dnav-d">${D.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}</div></div>
       <button class="icon-btn" data-act="daynext" aria-label="Giorno successivo" ${off===0?'disabled':''}>›</button>
       ${off?'<button class="btn small" data-act="daytoday">Oggi</button>':''}</div>
     ${scoreBlock(D,c)}
     <div class="panel">
-      ${bar('Calorie',tot.k,c.target,'kcal','var(--basil)')}
+      ${bar('Calorie',tot.k,c.target,'kcal','var(--good)')}
       <div class="macros">${bar('Proteine',tot.p,c.prot,'g','var(--c-cen)')}${bar('Carboidrati',tot.c,c.carb,'g','var(--c-col)')}${bar('Grassi',tot.f,c.fat,'g','var(--c-pra)')}</div>
       <p style="margin:0">${msg}</p>
     </div>
@@ -3609,7 +3743,7 @@ const current = ()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'piano'};
 function render(){
   const v = current();
   if(ui.view&&ui.view!==v) ui.scroll[ui.view]=window.scrollY; ui.view=v;
-  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.querySelectorAll('nav.tabs a, header.top a.avatar').forEach(a=>{if((a.dataset.v||'profilo')===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   Object.keys(VIEWS).forEach(k=>document.getElementById('v-'+k).hidden=(k!==v));
   VIEWS[v]();
 }

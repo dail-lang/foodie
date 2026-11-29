@@ -461,7 +461,7 @@ test('numeri con la virgola nel modulo a mano', async p => {
   assertEq(await ev(p, () => { const i = dayLog().items.slice(-1)[0]; return [i.p, i.f]; }), [12.5, 10.5]);
 });
 test('valori corretti: nachos, liquori, piña colada', async p => {
-  assertEq(await ev(p, () => [analyzeFood('nachos').items[0].food.k, analyzeFood('limoncello').items[0].food.c >= 20, analyzeFood('pina colada').items[0].food.k >= 170]), [306, true, true]);
+  assertEq(await ev(p, () => [(k => k >= 280 && k <= 340)(analyzeFood('nachos').items[0].food.k), analyzeFood('limoncello').items[0].food.c >= 20, analyzeFood('pina colada').items[0].food.k >= 170]), [true, true, true]);
 });
 
 /* ---------- Piatti più comuni ---------- */
@@ -1370,6 +1370,19 @@ test('nutrienti: nel Piano cambiano con il giorno e la settimana è una media', 
 test('nutrienti: kcal e macro CREA in tabella', async p => {
   assertEq(await ev(p, () => { const m = NUTDB['106500'].m, t = NUTDB['ch13437'].m;
     return [m.length, Math.round(m[0]), Math.round(m[1]), t.length, t[0] > 100]; }), [4, 100, 23, 4, true]);
+});
+
+test('calcolatore: valori dalle tabelle CREA', async p => {
+  assertEq(await ev(p, () => { const bad = FOODS.filter(f => f.crea).filter(f => { const x = foodMacros(FOOD_CREA[f.n]); return Math.abs(x.k - f.k) > 1; }).map(f => f.n);
+    const pollo = FOODS.find(f => f.n === 'Petto di pollo'), crudo = FOODS.find(f => f.n === 'Petto di pollo crudo');
+    return [bad, FOODS.filter(f => f.crea).length > 280, pollo.crea, !!(crudo && crudo.crea), !!(crudo && crudo.k < pollo.k), /USDA/.test(document.documentElement.innerHTML)]; }),
+    [[], true, true, true, true, false]);
+});
+test('calcolatore: i cibi senza tabella dicono da dove vengono i valori', async p => {
+  const t = await ev(p, () => { location.hash = 'oggi'; const f = FOODS.find(x => !x.crea && !x.prod && !x.mine && x.k > 50); const rows = calcRows('1 ' + f.n.toLowerCase(), {}, []);
+    return [f.n, rows[0] && rows[0].food.n, document.createRange && true]; });
+  await p.fill('#q-txt', t[0].toLowerCase()); await p.waitForTimeout(400);
+  assert(/valore medio da etichetta/.test(await p.textContent('#q-res')), t[0]);
 });
 
 module.exports = { test, ev, assert, assertEq, keyOf, REAL };

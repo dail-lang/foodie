@@ -96,7 +96,7 @@ test('riquadro backup in Profilo', async p => {
 });
 
 /* ---------- Task 6: voto, serie, allenamenti ---------- */
-const fibItems = (k, p) => [{ n: 'a', k: k - 2, p, c: 0, f: 0, fib: 5, src: 'q' }, { n: 'b', k: 1, p: 0, c: 0, f: 0, fib: 4, src: 'q' }, { n: 'c', k: 1, p: 0, c: 0, f: 0, fib: 3, src: 'q' }];
+const fibItems = (k, p) => [{ n: 'a', k: k - 2, p, c: 0, f: 0, fib: 15, src: 'q' }, { n: 'b', k: 1, p: 0, c: 0, f: 0, fib: 10, src: 'q' }, { n: 'c', k: 1, p: 0, c: 0, f: 0, fib: 8, src: 'q' }];
 test('voto: giorno perfetto = 100', async p => {
   const r = await ev(p, its => dayScore({ items: its, water: 8, train: 'A' }, { target: 2000, prot: 140 }, true), fibItems(2000, 150));
   assertEq(r.score, 100);
@@ -1402,6 +1402,15 @@ test('fonte di: filtro Superfood e "Nutrienti chiave" usano la stessa lista', as
   const t = await ev(p, id => [document.querySelectorAll('#ov .mic .tag.sfm').length, byId[id].mi.length], r[2]);
   assertEq([r[0], r[1], t[0] === t[1] && t[1] > 0], [true, true, true]);
 }, { seed: { 'pp.profile': REAL } });
+
+test('voto: fibre in grammi come nei nutrienti', async p => {
+  assertEq(await ev(p, () => { const k = todayKey(); log[k] = { items: [{ n: 'x', k: 500, p: 20, c: 60, f: 10, fib: 15, src: 'q' }], water: 0 };
+    const sc = dayScore(log[k], calc(profile), false), T = nutTargets(profile)[NUT_KEYS.indexOf('fib')];
+    return Math.abs(sc.parts.fibre - 15 * Math.min(1, 15 / T)) < .01; }), true);
+  await ev(p, () => { location.hash = 'oggi'; viewOggi(); }); await p.waitForTimeout(150);
+  const t = await ev(p, () => [...document.querySelectorAll('.sparts > div')].find(d => /Fibre/.test(d.textContent)).textContent);
+  assert(/15\/\d+ g/.test(t), t);
+});
 
 module.exports = { test, ev, assert, assertEq, keyOf, REAL };
 

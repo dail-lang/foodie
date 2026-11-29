@@ -1980,9 +1980,11 @@ function dayScore(L,c,trainDay){
   if(!L||!L.items||!L.items.length) return null;
   const k=L.items.reduce((s,i)=>s+(+i.k||0),0), p=L.items.reduce((s,i)=>s+(+i.p||0),0);
   const dev=Math.abs(k-c.target)/c.target;
-  const fibN=L.items.filter(i=>(i.fib||0)>=3||((r=>r&&r.mi.includes('fibre'))(recipeOfItem(i)))).length;
-  const parts={ kcal: dev<=.1?30:dev>=.4?0:30*(.4-dev)/.3, prot:25*Math.min(1,p/c.prot), water:15*Math.min(1,(L.water||0)/8), fibre:Math.min(15,5*fibN), train:(L.train||!trainDay)?15:0 };
-  return {score:Math.round(Object.values(parts).reduce((a,b)=>a+b,0)), parts};
+  // fibre in grammi, con lo stesso obiettivo LARN della schermata Nutrienti
+  const fi=NUT_KEYS.indexOf('fib'), fibT=nutTargets(profile)[fi];
+  const fibG=L.items.reduce((s,i)=>{ if(i.fib!=null&&i.fib!=='') return s+(+i.fib||0); const x=nutOfItem(i); return s+(x?x.v[fi]:0); },0);
+  const parts={ kcal: dev<=.1?30:dev>=.4?0:30*(.4-dev)/.3, prot:25*Math.min(1,p/c.prot), water:15*Math.min(1,(L.water||0)/8), fibre:15*Math.min(1,fibG/fibT), train:(L.train||!trainDay)?15:0 };
+  return {score:Math.round(Object.values(parts).reduce((a,b)=>a+b,0)), parts, fibG, fibT};
 }
 function isTrainDay(d){ return [1,3,5].includes(d.getDay()); }
 function scoreOf(d){ return dayScore(log[todayKey(d)], calc(profile), isTrainDay(d)); }
@@ -2020,7 +2022,7 @@ function scoreBlock(D,c){
         <text x="40" y="44" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)" style="font-family:var(--display)">${v==null?'–':v}</text></svg>
       <div class="score-t"><div class="eyebrow">Voto del giorno</div><p style="margin:0">${scoreTip(sc,c,L)}</p>
         <div class="row" style="gap:6px"><span class="streak">${FLAME} Serie: <b class="num">${st.logged}</b> ${st.logged===1?'giorno':'giorni'}</span><span class="pill">${st.good} di fila nell'obiettivo</span></div></div></div>
-    ${sc?`<div class="sparts">${Object.entries(lab).map(([k,[n,m]])=>`<div><span>${n}</span><div class="bar"><i style="width:${Math.round(sc.parts[k]/m*100)}%;background:var(--good)"></i></div><span class="num">${Math.round(sc.parts[k])}/${m}</span></div>`).join('')}</div>`:''}
+    ${sc?`<div class="sparts">${Object.entries(lab).map(([k,[n,m]])=>`<div><span>${n}</span><div class="bar"><i style="width:${Math.round(sc.parts[k]/m*100)}%;background:var(--good)"></i></div><span class="num">${k==='fibre'?`${Math.round(sc.fibG)}/${Math.round(sc.fibT)} g`:`${Math.round(sc.parts[k])}/${m}`}</span></div>`).join('')}</div>`:''}
   </div>`;
 }
 function trainBlock(D){

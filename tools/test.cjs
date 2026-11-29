@@ -1342,6 +1342,30 @@ test('apple: niente maiuscolo forzato nelle etichette', async p => {
   assertEq(await ev(p, () => [...document.querySelectorAll('.eyebrow,.meal .slot,.badge')].filter(e => getComputedStyle(e).textTransform === 'uppercase').length), 0);
 });
 
+/* ---------- Nutrienti: Piano e Oggi con gli stessi nutrienti ---------- */
+test('nutrienti: senza pasti nessun "dati in arrivo"', async p => {
+  await ev(p, () => { location.hash = 'oggi'; }); await p.waitForTimeout(150);
+  await p.click('[data-act="nutopen"]'); await p.waitForTimeout(80);
+  const t = await p.textContent('#nutv');
+  assert(!/in arrivo/i.test(t) && /Nessun pasto segnato/.test(t), t.slice(0, 300));
+});
+test('nutrienti: il Piano mostra gli stessi nutrienti di Oggi, calcolati sul menù', async p => {
+  await ev(p, () => { location.hash = 'piano'; }); await p.waitForTimeout(200);
+  const r = await ev(p, () => { const names = [...document.querySelectorAll('#v-piano .cov .nrow .nn')].map(e => e.textContent);
+    const st = planNutrients([plan.days[ui.pday]]), b12 = NUT_KEYS.indexOf('b12'), row = [...document.querySelectorAll('#v-piano .cov .nrow')].find(e => /B12/.test(e.textContent));
+    return [new Set(names).size, NUT_KEYS.every(k => names.includes(NUT_INFO[k].n)), st.cover[b12] >= .6, row && row.textContent.includes(nutFmt(st.v[b12]) + '/'), /in arrivo|Fermenti vivi|Antiossidanti/.test(document.querySelector('#v-piano .cov').textContent)]; });
+  assertEq([r[0] === await ev(p, () => NUT_KEYS.length), ...r.slice(1)], [true, true, true, true, false]);
+});
+test('nutrienti: nel Piano cambiano con il giorno e la settimana è una media', async p => {
+  await ev(p, () => { location.hash = 'piano'; }); await p.waitForTimeout(200);
+  const a = await ev(p, () => document.querySelector('#v-piano .cov').textContent);
+  await ev(p, () => { const d = (ui.pday + 1) % 7; document.querySelector(`[data-pday="${d}"]`).click(); }); await p.waitForTimeout(80);
+  const b = await ev(p, () => document.querySelector('#v-piano .cov').textContent);
+  await p.click('[data-act="pweek"]'); await p.waitForTimeout(80);
+  const c = await ev(p, () => document.querySelector('#v-piano .cov').textContent);
+  assertEq([a !== b, /media/i.test(c)], [true, true]);
+});
+
 module.exports = { test, ev, assert, assertEq, keyOf, REAL };
 
 (async () => {

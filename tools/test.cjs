@@ -1543,6 +1543,14 @@ test('controllo: collegamenti con lo stato giusto', async p => {
   assertEq(await ev(p, () => [ING_CREA['Polpo cotto'][0][1] > 100, ING_CREA['Formaggio a fette light'], R.find(r => r.id === 'porridge-mela').ing.some(i => /latte/i.test(i[0]))]), [true, 'ch558', false]);
 });
 
+test('controllo: ricette entro il 10% dagli ingredienti', async p => {
+  assertEq(await ev(p, () => R.filter(r => !r.tags.includes('mia')).filter(r => { const x = recipeMacros(r); return x.cov >= .9 && (Math.abs(x.k - r.k) / x.k > .1 || Math.abs(x.p - r.p) > Math.max(3, .15 * x.p)); }).map(r => r.id)), []);
+});
+test('controllo: numeri nei consigli coerenti con la ricetta', async p => {
+  assertEq(await ev(p, () => R.filter(r => { const t = String(r.h || '') + ' ' + r.n, k = t.match(/circa (\d+)\s*kcal/), lt = t.match(/meno di (\d+)\s*kcal/), g = t.match(/(\d+)\s*g di proteine/);
+    return (k && Math.abs(+k[1] - r.k) / r.k > .15) || (lt && r.k >= +lt[1]) || (g && Math.abs(+g[1] - r.p) / r.p > .15); }).map(r => r.id)), []);
+});
+
 module.exports = { test, ev, assert, assertEq, keyOf, REAL };
 
 (async () => {

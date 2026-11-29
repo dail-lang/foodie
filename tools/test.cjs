@@ -342,9 +342,9 @@ test('allenamento guidato completo salva serie e segna la giornata', async p => 
   for (let i = 0; i < 7; i++) { if (await p.locator('#wo-next').count()) await p.click('#wo-next'); await p.waitForTimeout(30); }
   assert(/Defaticamento|stretching/i.test(await p.locator('.wo-run').innerText()), 'manca lo stretching finale');
   await p.click('#wo-end'); await p.waitForTimeout(100);
-  const r = await ev(p, () => { const id = exId('palestra', WK.palestra.s[0].ex[0][0]); return [log[todayKey()] && log[todayKey()].train, (store.get('wlog', {})[id] || []).length, store.get('wlog', {})[id][0].sets[0]]; });
+  const r = await ev(p, () => { const id = exKey('mia', WK.mia.s[0].ex[0]); return [log[todayKey()] && log[todayKey()].train, (store.get('wlog', {})[id] || []).length, store.get('wlog', {})[id][0].sets[0]]; });
   assertEq([t >= 1, ...r], [true, 'A', 1, { kg: 40, reps: 8 }]);
-}, { seed: { 'pp.profile': REAL } });
+}, { seed: { 'pp.profile': { ...REAL, dove: 'palestra' } } });
 test('registro pesi nel backup', async p => { assert(await ev(p, () => BK_KEYS.includes('wlog') && BK_SHAPE.wlog({ a: [{ d: '2026-01-01', sets: [] }] }) && !BK_SHAPE.wlog([]))); });
 test('ultima volta mostrata nella scheda', async p => {
   await ev(p, () => { logExercise(exId('casa', 'Squat a corpo libero'), [{ kg: null, reps: 18 }, { kg: null, reps: 16 }]); ui.wk = 'casa'; location.hash = 'allenamento'; viewAllenamento(); }); await p.waitForTimeout(100);
@@ -367,9 +367,9 @@ test('spunta senza scrivere: ripetizioni minime, niente +2,5 kg', async p => {
   await openWo(p); for (const i of [0, 1, 2]) { await p.fill(`#set-${i}-kg`, '60'); await p.click(`[data-set="${i}"]`); }
   for (let i = 0; i < 7; i++) { if (await p.locator('#wo-next').count()) await p.click('#wo-next'); }
   await p.click('#wo-end'); await p.waitForTimeout(80);
-  const r = await ev(p, () => { const id = exId('palestra', WK.palestra.s[0].ex[0][0]); return [store.get('wlog', {})[id][0].sets.map(s => s.reps), suggest(id, WK.palestra.s[0].ex[0][1], true).kg]; });
+  const r = await ev(p, () => { const id = exKey('mia', WK.mia.s[0].ex[0]); return [store.get('wlog', {})[id][0].sets.map(s => s.reps), suggest(id, WK.mia.s[0].ex[0][1], true).kg]; });
   assertEq(r, [[6, 6, 6], 60]);
-}, { seed: { 'pp.profile': REAL } });
+}, { seed: { 'pp.profile': { ...REAL, dove: 'palestra' } } });
 test('× con serie segnate chiede conferma e la bozza sopravvive al ricaricamento', async p => {
   await openWo(p); await p.fill('#set-0-reps', '7'); await p.click('[data-set="0"]');
   await p.click('#wo-x'); await p.waitForTimeout(50);
@@ -1426,6 +1426,23 @@ test('allenamento: ripetizioni dall\'obiettivo e spalle per lo skinny fat', asyn
     return [mainOf(r).every(e => /× 6–12/.test(e[1])), r.s.every(s => s.ex.some(e => EX.find(x => x.id === e[3]).mov === 'laterali')), mainOf(g).every(e => /× 8–15/.test(e[1])),
       buildProgram(P({ obj: 'ricomp', min: 30 }), {}).s.every(s => s.ex.some(e => EX.find(x => x.id === e[3]).mov === 'laterali'))]; }), [true, true, true, true]);
 });
+
+test('allenamento: dal profilo alla scheda', async p => {
+  await ev(p, () => { location.hash = 'profilo'; }); await p.waitForTimeout(150);
+  await p.selectOption('#f-gg', '4'); await p.selectOption('#f-min', '30'); await p.selectOption('#f-dove', 'attrezzi'); await p.selectOption('#f-liv', 'medio');
+  await p.click('#pf button[type=submit]'); await p.waitForTimeout(150);
+  await ev(p, () => { location.hash = 'allenamento'; }); await p.waitForTimeout(150);
+  const t = await p.textContent('#v-allenamento');
+  assertEq([/4 giorni · 30 min · casa con manubri o elastici · intermedio/.test(t), await p.locator('#v-allenamento [data-act="wostart"]').count(), /su 4 questa settimana/.test(t), await ev(p, () => store.get('profile', {}).gg)], [true, 4, true, 4]);
+}, { seed: { 'pp.profile': REAL } });
+test('allenamento: profilo vecchio senza i nuovi campi', async p => {
+  await ev(p, () => { location.hash = 'allenamento'; }); await p.waitForTimeout(150);
+  const t = await p.textContent('#v-allenamento');
+  assertEq([/3 giorni · 45 min · casa senza attrezzi · principiante/.test(t), await p.locator('#v-allenamento [data-act="wostart"]').count()], [true, 2]);
+}, { seed: { 'pp.profile': REAL } });
+test('allenamento: lo storico vecchio vale ancora', async p => {
+  assertEq(await ev(p, () => { const pr = buildProgram(trainProfile(profile), {}), e = pr.s.flatMap(s => s.ex).find(x => x[3] === 'po-panca'); return [!!e, /60 kg/.test(suggest('x-po-panca', e[1], true).text)]; }), [true, true]);
+}, { seed: { 'pp.profile': { ...REAL, dove: 'palestra' }, 'pp.wlog': { 'palestra-panca-piana-con-bilanciere-o-manubri': [{ d: '2026-11-20', sets: [{ kg: 60, reps: 8 }, { kg: 60, reps: 7 }, { kg: 60, reps: 7 }] }] } } });
 
 module.exports = { test, ev, assert, assertEq, keyOf, REAL };
 

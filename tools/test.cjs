@@ -1385,6 +1385,10 @@ test('calcolatore: i cibi senza tabella dicono da dove vengono i valori', async 
   assert(/valore medio da etichetta/.test(await p.textContent('#q-res')), t[0]);
 });
 
+test('ricette: calorie coerenti con gli ingredienti', async p => {
+  assertEq(await ev(p, () => R.filter(r => !r.tags.includes('mia')).filter(r => { const x = recipeMacros(r); return x.cov >= .9 && Math.abs(x.k - r.k) / x.k > .2; }).map(r => r.id)), []);
+});
+
 module.exports = { test, ev, assert, assertEq, keyOf, REAL };
 
 (async () => {

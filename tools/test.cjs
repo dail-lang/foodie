@@ -1473,6 +1473,68 @@ test('dolori: backup e ripristino', async p => {
   assertEq(await ev(p, () => [BK_KEYS.includes('dolori'), BK_SHAPE.dolori({ ginocchia: 'lieve', spalle: 'forte' }), BK_SHAPE.dolori({ ginocchia: 'tanto' }), BK_SHAPE.dolori([])]), [true, true, false, false]);
 });
 
+/* ---------- Revisione finale: correzioni ---------- */
+const hurtAt = async (p, name, zone, tick) => {
+  await ev(p, () => { location.hash = 'allenamento'; }); await p.waitForTimeout(150);
+  await p.locator('[data-act="wostart"][data-s="0"]').click(); await p.waitForTimeout(80); await p.click('#wo-next'); await p.waitForTimeout(40);
+  for (let i = 0; i < 8 && (await p.textContent('.ck-step')) !== name; i++) { await p.click('#wo-next'); await p.waitForTimeout(30); }
+  if (tick) { await p.click('[data-set="0"]'); await p.waitForTimeout(30); }
+  await p.click('[data-act="wohurt"]'); await p.waitForTimeout(40);
+  const zones = await ev(p, () => [...document.querySelectorAll('[data-hz]')].map(b => b.dataset.hz));
+  await p.click(`[data-hz="${zone}"]`); await p.waitForTimeout(80);
+  return { zones, now: await p.textContent('.ck-step') };
+};
+test('revisione: "Mi fa male" cambia l\'esercizio giusto (palestra, alzate e spalle)', async p => {
+  const r = await hurtAt(p, 'Alzate laterali al cavo', 'spalle', true);
+  const chk = await ev(p, now => { const x = EX.find(e => e.n === now), ids = WK.mia.s[0].ex.map(e => e[3]); return [!!x && (x.art.spalle || 0) < 1, ids.filter(i => i === (x && x.id)).length, ids.includes('la-cavo')]; }, r.now);
+  for (let i = 0; i < 8; i++) { if (await p.locator('#wo-next').count()) await p.click('#wo-next'); }
+  await p.click('#wo-end'); await p.waitForTimeout(80);
+  assertEq([r.zones, r.now !== 'Alzate laterali al cavo', r.now !== 'Chest press alla macchina', ...chk, await ev(p, () => (store.get('wlog', {})['x-la-cavo'] || []).length)], [['spalle'], true, true, true, 1, false, 1]);
+}, { seed: { 'pp.profile': { ...REAL, dove: 'palestra', liv: 'base', gg: 3, min: 45 } } });
+test('revisione: "Mi fa male" funziona anche sui carichi leggeri (casa, rematore e spalle)', async p => {
+  const r = await hurtAt(p, 'Rematore sotto il tavolo', 'spalle');
+  await p.reload(); await p.waitForTimeout(250);
+  const after = await ev(p, () => { location.hash = 'allenamento'; viewAllenamento(); return myProgram().s[0].ex.map(e => e[3]); });
+  assertEq([r.now !== 'Rematore sotto il tavolo', after.includes('to-tavolo')], [true, false]);
+}, { seed: { 'pp.profile': REAL } });
+test('revisione: tortellini, gamberi, salmone e patate lesse con lo stato giusto', async p => {
+  assertEq(await ev(p, () => ['Tortellini o ravioli', 'Gamberi', 'Salmone', 'Patate lesse'].map(n => JSON.stringify(FOOD_CREA[n]))), ['"000880"', '"ch14293"', '"ch13354"', '"006515"']);
+});
+test('revisione: fibre uguali nel voto e nei nutrienti', async p => {
+  assertEq(await ev(p, () => { const k = todayKey(); log[k] = { items: rowsToItems(calcRows('una barretta proteica e 200 g di spinaci', {}, [])), water: 0 };
+    const sc = dayScore(log[k], calc(profile), false), d = dayNutrients(k).v[NUT_KEYS.indexOf('fib')]; return Math.abs(sc.fibG - d) < .05 && d > 0; }), true);
+});
+test('revisione: cambiare solo l\'allenamento non rifà il piano né la spesa', async p => {
+  const a = await ev(p, () => { makePlan(); store.set('shop', ['x']); return JSON.stringify(plan.days); });
+  await ev(p, () => { location.hash = 'profilo'; }); await p.waitForTimeout(150);
+  await p.selectOption('#f-gg', '4'); await p.click('#pf button[type=submit]'); await p.waitForTimeout(150);
+  assertEq([await ev(p, () => JSON.stringify(plan.days)) === a, await ev(p, () => store.get('shop', [])), await ev(p, () => location.hash), await ev(p, () => store.get('profile', {}).gg)], [true, ['x'], '#allenamento', 4]);
+}, { seed: { 'pp.profile': REAL } });
+test('revisione: frase "inverti l\'ordine" solo con 3 giorni', async p => {
+  await ev(p, () => { location.hash = 'allenamento'; }); await p.waitForTimeout(150);
+  assert(!/inverti l'ordine/.test(await p.textContent('#v-allenamento')));
+}, { seed: { 'pp.profile': { ...REAL, gg: 2 } } });
+test('revisione: nessun numero di calorie nei consigli diverso dalla ricetta', async p => {
+  assertEq(await ev(p, () => R.filter(r => { const m = String(r.h || '').match(/circa (\d+) kcal/); return m && Math.abs(+m[1] - r.k) / r.k > .15; }).map(r => r.id)), []);
+});
+test('revisione: chi aveva lo storico in palestra parte dalla palestra e ritrova i suoi esercizi', async p => {
+  assertEq(await ev(p, () => { const pr = myProgram(), ids = pr.s.flatMap(s => s.ex.map(e => e[3])); return [trainProfile(profile).dove, ids.includes('la-db'), ids.includes('hg-rdl')]; }), ['palestra', true, true]);
+}, { seed: { 'pp.profile': REAL, 'pp.wlog': { 'palestra-alzate-laterali': [{ d: '2026-11-20', sets: [{ kg: 8, reps: 12 }] }], 'palestra-stacco-rumeno-con-manubri': [{ d: '2026-11-20', sets: [{ kg: 20, reps: 10 }] }] } } });
+test('revisione: "valore medio da etichetta" solo dove è vero', async p => {
+  await ev(p, () => { location.hash = 'oggi'; }); await p.waitForTimeout(150);
+  await p.fill('#q-txt', 'un bicchiere d\'acqua'); await p.waitForTimeout(400);
+  assert(!/da etichetta/.test(await p.textContent('#q-res')));
+});
+test('revisione: niente kg per esercizi a corpo libero o con elastico', async p => {
+  assertEq(await ev(p, () => { const pr = myProgram(); return pr.s.flatMap(s => s.ex).filter(e => exUsesKg(e[3])).map(e => e[3]).filter(id => /elastico|deadbug|pallof|plank|ponte/.test(id)); }), []);
+}, { seed: { 'pp.profile': { ...REAL, dove: 'attrezzi' } } });
+test('revisione: medaglia "Settimana completa" segue i giorni scelti; omega-3 senza semi', async p => {
+  assertEq(await ev(p, () => [BADGES.find(b => b.id === 'settimana3').d, /lino|chia/.test(NUTR.omega3.tip)]), ['2 allenamenti nella stessa settimana', false]);
+}, { seed: { 'pp.profile': { ...REAL, gg: 2 } } });
+test('revisione: una sola zona al singolare; riscaldamento senza zone con dolore forte', async p => {
+  assertEq(await ev(p, () => { const a = buildProgram({ ...EXAMPLE }, { schiena: 'lieve' }).note.join(' '); store.set('dolori', { ginocchia: 'forte' }); return [/che la caricano molto/.test(a), stretchList('pre').some(x => /Squat lenti|Affondi/.test(x.n)), stretchList('post').some(x => /Quadricipiti/.test(x.n))]; }), [true, false, false]);
+});
+
 module.exports = { test, ev, assert, assertEq, keyOf, REAL };
 
 (async () => {

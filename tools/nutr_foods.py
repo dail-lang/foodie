@@ -41,15 +41,15 @@ F = {
  'Insalata di riso': [['000135', 70], ['123610', 10], ['006650', 10], ['000070', 5], ['008820', 5]],
  'Gnocchi di patate': '006591', 'Minestrone': '905010',
  'Zuppa di legumi': [['004105', 45], ['004505', 25], ['005150', 10], ['005680', 10], [OLIO, 2], [POM, 8]],
- 'Petto di pollo': '106500', 'Pollo arrosto': '106251',
+ 'Petto di pollo cotto': '106500', 'Pollo arrosto': '106251',
  'Cotoletta impanata': [['106500', 70], ['000570', 15], [UOVO, 10], [OLIO, 5]],
  'Nuggets di pollo': [['106500', 60], ['000570', 25], [OLIO, 15]], 'Crocchette di pollo': [['106500', 55], ['000570', 25], ['006500', 10], [OLIO, 10]],
  'Cordon bleu': [['106500', 55], ['110400', 15], ['160400', 15], ['000570', 15]],
  'Bistecca di manzo': '101190', 'Hamburger di carne': '101130', 'Polpette al sugo': [['101130', 55], [POM, 25], ['000570', 10], [UOVO, 5], [PARM, 5]],
  'Salsiccia': '110710', 'Wurstel': '110906', 'Prosciutto crudo': '110520', 'Prosciutto cotto': '110400', 'Bresaola': '110020',
  'Fesa di tacchino affettata': '106856', 'Salame': '110640', 'Mortadella': '110200', "Tonno sott'olio": '123610',
- 'Tonno al naturale': '123550', 'Salmone': '122400', 'Salmone affumicato': '122410', 'Pesce bianco': '121420',
- 'Pesce azzurro': [['122800', 50], ['123000', 50]], 'Gamberi': '128100',
+ 'Tonno al naturale': '123550', 'Salmone cotto': '122400', 'Salmone affumicato': '122410', 'Pesce bianco': '121420',
+ 'Pesce azzurro': [['122800', 50], ['123000', 50]], 'Gamberi cotti': '128100',
  'Frittura di pesce': [['127100', 45], ['128100', 25], ['000220', 15], [OLIO, 15]], 'Uova': UOVO, 'Albume': '182010',
  'Frittata': '181117', 'Mozzarella': MOZZ, 'Parmigiano': PARM, 'Formaggio stagionato': '166050', 'Ricotta': '166820',
  'Fiocchi di latte': '170010', 'Caprese': [[MOZZ, 55], ['006600', 40], [OLIO, 5]], 'Tofu': 'ch13437',
@@ -192,7 +192,7 @@ F = {
 # in cui sono nel piatto (riso/carne cotti, olio di frittura), bevande con zucchero e alcol, carni cotte dove il nome è
 # un cibo cotto. Valori risultanti per 100 g nel commento.
 F.update({
- 'Petto di pollo': '106506',                       # cotto in padella, 129
+ 'Petto di pollo cotto': '106506',                 # cotto in padella, 129
  'Petto di pollo crudo': '106500',                 # 100
  'Hamburger di carne': 'ch13297', 'Pljeskavica': 'ch13297', 'Ćevapčići': 'ch13297',   # macinato cotto, 211
  'Bistecca di manzo': 'ch13258',                   # entrecôte cotta, 162
@@ -233,5 +233,10 @@ F.update({
  'Gyros': [['000590', 40], ['106213', 35], ['150010', 15], ['006600', 10], ['009210', 3]],
  'Tempura': [['128100', 55], ['000220', 20], ['009210', 15]],
  'Tortellini o ravioli': '000880',                # freschi (porzione da crudi, 125 g)
- 'Gamberi': 'ch14293', 'Salmone': 'ch13354', 'Patate lesse': '006515',   # cotti, come si mangiano
+ 'Gamberi cotti': 'ch14293', 'Salmone cotto': 'ch13354', 'Patate lesse': '006515',   # cotti, come si mangiano
+ 'Skyr': 'ch71',                                  # come nelle ricette (quark magro)
+ 'Carciofi cotti': [['005125', 92], ['009210', 8]],   # alla romana / trifolati, con l'olio
+ # carbonara e amatriciana: il guanciale non è nelle tabelle, la pancetta tesa (CREA) è la carne più simile
+ 'Carbonara': [[P, 75], [UOVO, 10], ['166060', 6], ['110310', 9]],
+ 'Amatriciana': [[P, 72], [POM, 15], ['110310', 8], ['166060', 5]],
 })

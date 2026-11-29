@@ -108,6 +108,7 @@ def parse(code):
         v['o3'] = round((epa + dha) * lip * 0.9 * 10, 1) if lip is not None and epa is not None and dha is not None else None
         v['sat'] = round(sat * lip * 0.9 / 100, 2) if lip is not None and sat is not None else None
     v['_kcal'] = field(t, 'Energia (kcal)')
+    v['_m'] = [field(t, 'Energia (kcal)'), field(t, 'Proteine (g)'), field(t, 'Carboidrati disponibili (g)'), field(t, 'Lipidi (g)')]
     eng = re.search(r'English Name\|([^|]+)\|', t)
     return name, (eng.group(1).strip() if eng else ''), v
 
@@ -125,10 +126,10 @@ def build():
             missing += 1
             continue
         name, _eng, v = parse(c)
-        kcal[c] = v.pop('_kcal')
+        kcal[c] = v.pop('_kcal'); mac = v.pop('_m')
         for k in nutr_map.CREA_BAD.get(c, []):
             v[k] = None
-        db[c] = {'n': name, 'v': [None if v[k] is None else round(v[k], 3) for k in KEYS], 'eu': 0, 'sim': 0}
+        db[c] = {'n': name, 'v': [None if v[k] is None else round(v[k], 3) for k in KEYS], 'eu': 0, 'sim': 0, 'm': mac}
     # 1) valori mancanti dalla Banca dati svizzera: abbinamento a mano per i cibi dell'app,
     #    automatico (stesso nome e stato, calorie simili) per gli altri; segnati in 'eu'
     CH = nutr_ch.load()
@@ -184,7 +185,7 @@ def build():
         s_ = CH[code]; v = [None if s_['v'].get(k) is None else round(s_['v'][k], 3) for k in KEYS]
         cat = s_['cat']
         a = 1 if re.match(r'Carne|Pesce|Prodotti carnei', cat) else 2 if re.match(r'Latte|Uova', cat) or 'miele' in s_['n'].lower() else 0
-        db[code] = {'n': s_['n'], 'v': v, 'eu': sum(1 << i for i, x in enumerate(v) if x is not None), 'sim': 0, **({'a': a} if a else {})}
+        db[code] = {'n': s_['n'], 'v': v, 'eu': sum(1 << i for i, x in enumerate(v) if x is not None), 'sim': 0, 'm': s_['m'], **({'a': a} if a else {})}
     J = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
     js = ('/* NUTDB:START */\n'
           f"const NUT_KEYS={json.dumps(KEYS)};\n"

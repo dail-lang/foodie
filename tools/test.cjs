@@ -1366,6 +1366,12 @@ test('nutrienti: nel Piano cambiano con il giorno e la settimana è una media', 
   assertEq([a !== b, /media/i.test(c)], [true, true]);
 });
 
+/* ---------- Coerenza dei dati e allenamento ---------- */
+test('nutrienti: kcal e macro CREA in tabella', async p => {
+  assertEq(await ev(p, () => { const m = NUTDB['106500'].m, t = NUTDB['ch13437'].m;
+    return [m.length, Math.round(m[0]), Math.round(m[1]), t.length, t[0] > 100]; }), [4, 100, 23, 4, true]);
+});
+
 module.exports = { test, ev, assert, assertEq, keyOf, REAL };
 
 (async () => {

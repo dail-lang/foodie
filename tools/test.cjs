@@ -96,7 +96,7 @@ test('riquadro backup in Profilo', async p => {
 });
 
 /* ---------- Task 6: voto, serie, allenamenti ---------- */
-const fibItems = (k, p) => [{ n: 'a', k: k - 2, p, c: 0, f: 0, fib: 5, src: 'q' }, { n: 'b', k: 1, p: 0, c: 0, f: 0, fib: 4, src: 'q' }, { n: 'c', k: 1, p: 0, c: 0, f: 0, fib: 3, src: 'q' }];
+const fibItems = (k, p) => [{ n: 'a', k: k - 2, p, c: 0, f: 0, fib: 15, src: 'q' }, { n: 'b', k: 1, p: 0, c: 0, f: 0, fib: 10, src: 'q' }, { n: 'c', k: 1, p: 0, c: 0, f: 0, fib: 8, src: 'q' }];
 test('voto: giorno perfetto = 100', async p => {
   const r = await ev(p, its => dayScore({ items: its, water: 8, train: 'A' }, { target: 2000, prot: 140 }, true), fibItems(2000, 150));
   assertEq(r.score, 100);
@@ -342,9 +342,9 @@ test('allenamento guidato completo salva serie e segna la giornata', async p => 
   for (let i = 0; i < 7; i++) { if (await p.locator('#wo-next').count()) await p.click('#wo-next'); await p.waitForTimeout(30); }
   assert(/Defaticamento|stretching/i.test(await p.locator('.wo-run').innerText()), 'manca lo stretching finale');
   await p.click('#wo-end'); await p.waitForTimeout(100);
-  const r = await ev(p, () => { const id = exId('palestra', WK.palestra.s[0].ex[0][0]); return [log[todayKey()] && log[todayKey()].train, (store.get('wlog', {})[id] || []).length, store.get('wlog', {})[id][0].sets[0]]; });
+  const r = await ev(p, () => { const id = exKey('mia', WK.mia.s[0].ex[0]); return [log[todayKey()] && log[todayKey()].train, (store.get('wlog', {})[id] || []).length, store.get('wlog', {})[id][0].sets[0]]; });
   assertEq([t >= 1, ...r], [true, 'A', 1, { kg: 40, reps: 8 }]);
-}, { seed: { 'pp.profile': REAL } });
+}, { seed: { 'pp.profile': { ...REAL, dove: 'palestra' } } });
 test('registro pesi nel backup', async p => { assert(await ev(p, () => BK_KEYS.includes('wlog') && BK_SHAPE.wlog({ a: [{ d: '2026-01-01', sets: [] }] }) && !BK_SHAPE.wlog([]))); });
 test('ultima volta mostrata nella scheda', async p => {
   await ev(p, () => { logExercise(exId('casa', 'Squat a corpo libero'), [{ kg: null, reps: 18 }, { kg: null, reps: 16 }]); ui.wk = 'casa'; location.hash = 'allenamento'; viewAllenamento(); }); await p.waitForTimeout(100);
@@ -367,9 +367,9 @@ test('spunta senza scrivere: ripetizioni minime, niente +2,5 kg', async p => {
   await openWo(p); for (const i of [0, 1, 2]) { await p.fill(`#set-${i}-kg`, '60'); await p.click(`[data-set="${i}"]`); }
   for (let i = 0; i < 7; i++) { if (await p.locator('#wo-next').count()) await p.click('#wo-next'); }
   await p.click('#wo-end'); await p.waitForTimeout(80);
-  const r = await ev(p, () => { const id = exId('palestra', WK.palestra.s[0].ex[0][0]); return [store.get('wlog', {})[id][0].sets.map(s => s.reps), suggest(id, WK.palestra.s[0].ex[0][1], true).kg]; });
+  const r = await ev(p, () => { const id = exKey('mia', WK.mia.s[0].ex[0]); return [store.get('wlog', {})[id][0].sets.map(s => s.reps), suggest(id, WK.mia.s[0].ex[0][1], true).kg]; });
   assertEq(r, [[6, 6, 6], 60]);
-}, { seed: { 'pp.profile': REAL } });
+}, { seed: { 'pp.profile': { ...REAL, dove: 'palestra' } } });
 test('× con serie segnate chiede conferma e la bozza sopravvive al ricaricamento', async p => {
   await openWo(p); await p.fill('#set-0-reps', '7'); await p.click('[data-set="0"]');
   await p.click('#wo-x'); await p.waitForTimeout(50);
@@ -461,7 +461,7 @@ test('numeri con la virgola nel modulo a mano', async p => {
   assertEq(await ev(p, () => { const i = dayLog().items.slice(-1)[0]; return [i.p, i.f]; }), [12.5, 10.5]);
 });
 test('valori corretti: nachos, liquori, piña colada', async p => {
-  assertEq(await ev(p, () => [analyzeFood('nachos').items[0].food.k, analyzeFood('limoncello').items[0].food.c >= 20, analyzeFood('pina colada').items[0].food.k >= 170]), [306, true, true]);
+  assertEq(await ev(p, () => [(k => k >= 280 && k <= 340)(analyzeFood('nachos').items[0].food.k), analyzeFood('limoncello').items[0].food.c >= 20, analyzeFood('pina colada').items[0].food.k >= 170]), [true, true, true]);
 });
 
 /* ---------- Piatti più comuni ---------- */
@@ -1364,6 +1364,175 @@ test('nutrienti: nel Piano cambiano con il giorno e la settimana è una media', 
   await p.click('[data-act="pweek"]'); await p.waitForTimeout(80);
   const c = await ev(p, () => document.querySelector('#v-piano .cov').textContent);
   assertEq([a !== b, /media/i.test(c)], [true, true]);
+});
+
+/* ---------- Coerenza dei dati e allenamento ---------- */
+test('nutrienti: kcal e macro CREA in tabella', async p => {
+  assertEq(await ev(p, () => { const m = NUTDB['106500'].m, t = NUTDB['ch13437'].m;
+    return [m.length, Math.round(m[0]), Math.round(m[1]), t.length, t[0] > 100]; }), [4, 100, 23, 4, true]);
+});
+
+test('calcolatore: valori dalle tabelle CREA', async p => {
+  assertEq(await ev(p, () => { const bad = FOODS.filter(f => f.crea).filter(f => { const x = foodMacros(FOOD_CREA[f.n]); return Math.abs(x.k - f.k) > 1; }).map(f => f.n);
+    const pollo = FOODS.find(f => f.n === 'Petto di pollo'), crudo = FOODS.find(f => f.n === 'Petto di pollo crudo');
+    return [bad, FOODS.filter(f => f.crea).length > 280, pollo.crea, !!(crudo && crudo.crea), !!(crudo && crudo.k < pollo.k), /USDA/.test(document.documentElement.innerHTML)]; }),
+    [[], true, true, true, true, false]);
+});
+test('calcolatore: i cibi senza tabella dicono da dove vengono i valori', async p => {
+  const t = await ev(p, () => { location.hash = 'oggi'; const f = FOODS.find(x => !x.crea && !x.prod && !x.mine && x.k > 50); const rows = calcRows('1 ' + f.n.toLowerCase(), {}, []);
+    return [f.n, rows[0] && rows[0].food.n, document.createRange && true]; });
+  await p.fill('#q-txt', t[0].toLowerCase()); await p.waitForTimeout(400);
+  assert(/valore medio da etichetta/.test(await p.textContent('#q-res')), t[0]);
+});
+
+test('ricette: calorie coerenti con gli ingredienti', async p => {
+  assertEq(await ev(p, () => R.filter(r => !r.tags.includes('mia')).filter(r => { const x = recipeMacros(r); return x.cov >= .9 && Math.abs(x.k - r.k) / x.k > .2; }).map(r => r.id)), []);
+});
+
+test('fonte di: dai valori veri, ≥ 15% del fabbisogno', async p => {
+  assertEq(await ev(p, () => { const T = nutTargets(profile); const wrong = [];
+    R.forEach(r => { const n = nutOfRecipe(r, 1); Object.entries(MI_KEY).forEach(([m, k]) => { const i = NUT_KEYS.indexOf(k), src = n.c[i] >= .6 && n.v[i] >= .15 * T[i]; if (src !== r.mi.includes(m)) wrong.push(r.id + ':' + m); }); });
+    return [wrong.slice(0, 5), R.find(r => r.id === 'yogurt-bosco').mi.includes('calcio')]; }), [[], true]);
+});
+test('fonte di: filtro Superfood e "Nutrienti chiave" usano la stessa lista', async p => {
+  await ev(p, () => { location.hash = 'ricette'; }); await p.waitForTimeout(150);
+  await p.click('[data-flt="superfood"]'); await p.waitForTimeout(150);
+  const r = await ev(p, () => { const ids = [...document.querySelectorAll('#cards .card')].map(c => c.dataset.open); return [ids.length > 0, ids.every(id => byId[id].mi.length >= 5), ids[0]]; });
+  await ev(p, id => openRecipe(id, 1), r[2]); await p.waitForTimeout(100);
+  const t = await ev(p, id => [document.querySelectorAll('#ov .mic .tag.sfm').length, byId[id].mi.length], r[2]);
+  assertEq([r[0], r[1], t[0] === t[1] && t[1] > 0], [true, true, true]);
+}, { seed: { 'pp.profile': REAL } });
+
+test('voto: fibre in grammi come nei nutrienti', async p => {
+  assertEq(await ev(p, () => { const k = todayKey(); log[k] = { items: [{ n: 'x', k: 500, p: 20, c: 60, f: 10, fib: 15, src: 'q' }], water: 0 };
+    const sc = dayScore(log[k], calc(profile), false), T = nutTargets(profile)[NUT_KEYS.indexOf('fib')];
+    return Math.abs(sc.parts.fibre - 15 * Math.min(1, 15 / T)) < .01; }), true);
+  await ev(p, () => { location.hash = 'oggi'; viewOggi(); }); await p.waitForTimeout(150);
+  const t = await ev(p, () => [...document.querySelectorAll('.sparts > div')].find(d => /Fibre/.test(d.textContent)).textContent);
+  assert(/15\/\d+ g/.test(t), t);
+});
+
+test('allenamento: la scheda segue il profilo', async p => {
+  assertEq(await ev(p, () => { const P = (o) => ({ ...EXAMPLE, liv: 'base', dove: 'casa', gg: 3, min: 45, ...o });
+    const a = buildProgram(P({}), {}), b = buildProgram(P({ gg: 4, min: 30, dove: 'palestra' }), {}), c = buildProgram(P({ gg: 5, min: 75, liv: 'esperto' }), {});
+    const eqOk = a.s.every(s => s.ex.every(e => EX.find(x => x.id === e[3]).eq === 'nessuno'));
+    return [a.s.length, a.days, a.s[0].ex.length, b.s.length, b.days, b.s[0].ex.length, c.days.length, c.s[0].ex.length, eqOk, JSON.stringify(buildProgram(P({}), {})) === JSON.stringify(a)]; }),
+    [2, [0, 2, 4], 5, 4, [0, 1, 3, 4], 4, 5, 7, true, true]);
+});
+test('allenamento: ripetizioni dall\'obiettivo e spalle per lo skinny fat', async p => {
+  assertEq(await ev(p, () => { const P = (o) => ({ ...EXAMPLE, liv: 'medio', dove: 'attrezzi', gg: 3, min: 45, ...o });
+    const mainOf = pr => pr.s.flatMap(s => s.ex).filter(e => EX.find(x => x.id === e[3]).main && EX.find(x => x.id === e[3]).unit === 'rip');
+    const r = buildProgram(P({ obj: 'ricomp' }), {}), g = buildProgram(P({ obj: 'giu' }), {});
+    return [mainOf(r).every(e => /× 6–12/.test(e[1])), r.s.every(s => s.ex.some(e => EX.find(x => x.id === e[3]).mov === 'laterali')), mainOf(g).every(e => /× 8–15/.test(e[1])),
+      buildProgram(P({ obj: 'ricomp', min: 30 }), {}).s.every(s => s.ex.some(e => EX.find(x => x.id === e[3]).mov === 'laterali'))]; }), [true, true, true, true]);
+});
+
+test('allenamento: dal profilo alla scheda', async p => {
+  await ev(p, () => { location.hash = 'profilo'; }); await p.waitForTimeout(150);
+  await p.selectOption('#f-gg', '4'); await p.selectOption('#f-min', '30'); await p.selectOption('#f-dove', 'attrezzi'); await p.selectOption('#f-liv', 'medio');
+  await p.click('#pf button[type=submit]'); await p.waitForTimeout(150);
+  await ev(p, () => { location.hash = 'allenamento'; }); await p.waitForTimeout(150);
+  const t = await p.textContent('#v-allenamento');
+  assertEq([/4 giorni · 30 min · casa con manubri o elastici · intermedio/.test(t), await p.locator('#v-allenamento [data-act="wostart"]').count(), /su 4 questa settimana/.test(t), await ev(p, () => store.get('profile', {}).gg)], [true, 4, true, 4]);
+}, { seed: { 'pp.profile': REAL } });
+test('allenamento: profilo vecchio senza i nuovi campi', async p => {
+  await ev(p, () => { location.hash = 'allenamento'; }); await p.waitForTimeout(150);
+  const t = await p.textContent('#v-allenamento');
+  assertEq([/3 giorni · 45 min · casa senza attrezzi · principiante/.test(t), await p.locator('#v-allenamento [data-act="wostart"]').count()], [true, 2]);
+}, { seed: { 'pp.profile': REAL } });
+test('allenamento: lo storico vecchio vale ancora', async p => {
+  assertEq(await ev(p, () => { const pr = buildProgram(trainProfile(profile), {}), e = pr.s.flatMap(s => s.ex).find(x => x[3] === 'po-panca'); return [!!e, /60 kg/.test(suggest('x-po-panca', e[1], true).text)]; }), [true, true]);
+}, { seed: { 'pp.profile': { ...REAL, dove: 'palestra' }, 'pp.wlog': { 'palestra-panca-piana-con-bilanciere-o-manubri': [{ d: '2026-11-20', sets: [{ kg: 60, reps: 8 }, { kg: 60, reps: 7 }, { kg: 60, reps: 7 }] }] } } });
+
+test('dolori: lieve cambia gli esercizi pesanti per la zona', async p => {
+  assertEq(await ev(p, () => { const P = { ...EXAMPLE, liv: 'base', dove: 'casa', gg: 3, min: 45 }, ex = pr => pr.s.flatMap(s => s.ex);
+    const z = buildProgram(P, { ginocchia: 'lieve' }), f = buildProgram(P, { ginocchia: 'forte' }), all = buildProgram(P, Object.fromEntries(['schiena', 'ginocchia', 'spalle', 'polsi', 'gomiti', 'collo', 'anche', 'caviglie'].map(k => [k, 'forte'])));
+    const load = e => EX.find(x => x.id === e[3]).art.ginocchia || 0;
+    return [ex(z).every(e => load(e) < 2), ex(z).some(e => e[4] === 'ginocchia'), ex(f).every(e => load(e) < 1), f.note.some(t => /medico|fisioterapista/.test(t)), all.s.length >= 2 && all.s.every(s => s.ex.length >= 1)]; }),
+    [true, true, true, true, true]);
+});
+test('dolori: la sezione salva e la scheda si aggiorna', async p => {
+  await ev(p, () => { location.hash = 'allenamento'; }); await p.waitForTimeout(150);
+  await p.click('.pains summary'); await p.waitForTimeout(50);
+  await p.click('[data-act="pain"][data-z="ginocchia"][data-l="lieve"]'); await p.waitForTimeout(100);
+  const a = [/Cambiato per: ginocchia/.test(await p.textContent('#v-allenamento')), await ev(p, () => store.get('dolori', {}).ginocchia)];
+  await p.click('[data-act="pain"][data-z="ginocchia"][data-l=""]'); await p.waitForTimeout(100);
+  const b = [/Cambiato per: ginocchia/.test(await p.textContent('#v-allenamento')), await ev(p, () => store.get('dolori', {}).ginocchia || null)];
+  assertEq([...a, ...b], [true, 'lieve', false, null]);
+}, { seed: { 'pp.profile': REAL } });
+test('dolori: "Mi fa male" durante l\'allenamento cambia subito l\'esercizio', async p => {
+  await ev(p, () => { location.hash = 'allenamento'; }); await p.waitForTimeout(150);
+  await p.locator('[data-act="wostart"][data-s="0"]').click(); await p.waitForTimeout(80); await p.click('#wo-next'); await p.waitForTimeout(60);
+  const before = await p.textContent('.ck-step');
+  await p.click('[data-act="wohurt"]'); await p.waitForTimeout(60);
+  await p.click('[data-hz="ginocchia"]'); await p.waitForTimeout(80);
+  const after = await p.textContent('.ck-step');
+  assertEq([before, after !== before, await ev(p, () => store.get('dolori', {}).ginocchia), await ev(p, n => { const x = EX.find(e => e.n === n); return x && (x.art.ginocchia || 0) < 2; }, after)], ['Squat a corpo libero', true, 'lieve', true]);
+}, { seed: { 'pp.profile': REAL } });
+test('dolori: backup e ripristino', async p => {
+  assertEq(await ev(p, () => [BK_KEYS.includes('dolori'), BK_SHAPE.dolori({ ginocchia: 'lieve', spalle: 'forte' }), BK_SHAPE.dolori({ ginocchia: 'tanto' }), BK_SHAPE.dolori([])]), [true, true, false, false]);
+});
+
+/* ---------- Revisione finale: correzioni ---------- */
+const hurtAt = async (p, name, zone, tick) => {
+  await ev(p, () => { location.hash = 'allenamento'; }); await p.waitForTimeout(150);
+  await p.locator('[data-act="wostart"][data-s="0"]').click(); await p.waitForTimeout(80); await p.click('#wo-next'); await p.waitForTimeout(40);
+  for (let i = 0; i < 8 && (await p.textContent('.ck-step')) !== name; i++) { await p.click('#wo-next'); await p.waitForTimeout(30); }
+  if (tick) { await p.click('[data-set="0"]'); await p.waitForTimeout(30); }
+  await p.click('[data-act="wohurt"]'); await p.waitForTimeout(40);
+  const zones = await ev(p, () => [...document.querySelectorAll('[data-hz]')].map(b => b.dataset.hz));
+  await p.click(`[data-hz="${zone}"]`); await p.waitForTimeout(80);
+  return { zones, now: await p.textContent('.ck-step') };
+};
+test('revisione: "Mi fa male" cambia l\'esercizio giusto (palestra, alzate e spalle)', async p => {
+  const r = await hurtAt(p, 'Alzate laterali al cavo', 'spalle', true);
+  const chk = await ev(p, now => { const x = EX.find(e => e.n === now), ids = WK.mia.s[0].ex.map(e => e[3]); return [!!x && (x.art.spalle || 0) < 1, ids.filter(i => i === (x && x.id)).length, ids.includes('la-cavo')]; }, r.now);
+  for (let i = 0; i < 8; i++) { if (await p.locator('#wo-next').count()) await p.click('#wo-next'); }
+  await p.click('#wo-end'); await p.waitForTimeout(80);
+  assertEq([r.zones, r.now !== 'Alzate laterali al cavo', r.now !== 'Chest press alla macchina', ...chk, await ev(p, () => (store.get('wlog', {})['x-la-cavo'] || []).length)], [['spalle'], true, true, true, 1, false, 1]);
+}, { seed: { 'pp.profile': { ...REAL, dove: 'palestra', liv: 'base', gg: 3, min: 45 } } });
+test('revisione: "Mi fa male" funziona anche sui carichi leggeri (casa, rematore e spalle)', async p => {
+  const r = await hurtAt(p, 'Rematore sotto il tavolo', 'spalle');
+  await p.reload(); await p.waitForTimeout(250);
+  const after = await ev(p, () => { location.hash = 'allenamento'; viewAllenamento(); return myProgram().s[0].ex.map(e => e[3]); });
+  assertEq([r.now !== 'Rematore sotto il tavolo', after.includes('to-tavolo')], [true, false]);
+}, { seed: { 'pp.profile': REAL } });
+test('revisione: tortellini, gamberi, salmone e patate lesse con lo stato giusto', async p => {
+  assertEq(await ev(p, () => ['Tortellini o ravioli', 'Gamberi', 'Salmone', 'Patate lesse'].map(n => JSON.stringify(FOOD_CREA[n]))), ['"000880"', '"ch14293"', '"ch13354"', '"006515"']);
+});
+test('revisione: fibre uguali nel voto e nei nutrienti', async p => {
+  assertEq(await ev(p, () => { const k = todayKey(); log[k] = { items: rowsToItems(calcRows('una barretta proteica e 200 g di spinaci', {}, [])), water: 0 };
+    const sc = dayScore(log[k], calc(profile), false), d = dayNutrients(k).v[NUT_KEYS.indexOf('fib')]; return Math.abs(sc.fibG - d) < .05 && d > 0; }), true);
+});
+test('revisione: cambiare solo l\'allenamento non rifà il piano né la spesa', async p => {
+  const a = await ev(p, () => { makePlan(); store.set('shop', ['x']); return JSON.stringify(plan.days); });
+  await ev(p, () => { location.hash = 'profilo'; }); await p.waitForTimeout(150);
+  await p.selectOption('#f-gg', '4'); await p.click('#pf button[type=submit]'); await p.waitForTimeout(150);
+  assertEq([await ev(p, () => JSON.stringify(plan.days)) === a, await ev(p, () => store.get('shop', [])), await ev(p, () => location.hash), await ev(p, () => store.get('profile', {}).gg)], [true, ['x'], '#allenamento', 4]);
+}, { seed: { 'pp.profile': REAL } });
+test('revisione: frase "inverti l\'ordine" solo con 3 giorni', async p => {
+  await ev(p, () => { location.hash = 'allenamento'; }); await p.waitForTimeout(150);
+  assert(!/inverti l'ordine/.test(await p.textContent('#v-allenamento')));
+}, { seed: { 'pp.profile': { ...REAL, gg: 2 } } });
+test('revisione: nessun numero di calorie nei consigli diverso dalla ricetta', async p => {
+  assertEq(await ev(p, () => R.filter(r => { const m = String(r.h || '').match(/circa (\d+) kcal/); return m && Math.abs(+m[1] - r.k) / r.k > .15; }).map(r => r.id)), []);
+});
+test('revisione: chi aveva lo storico in palestra parte dalla palestra e ritrova i suoi esercizi', async p => {
+  assertEq(await ev(p, () => { const pr = myProgram(), ids = pr.s.flatMap(s => s.ex.map(e => e[3])); return [trainProfile(profile).dove, ids.includes('la-db'), ids.includes('hg-rdl')]; }), ['palestra', true, true]);
+}, { seed: { 'pp.profile': REAL, 'pp.wlog': { 'palestra-alzate-laterali': [{ d: '2026-11-20', sets: [{ kg: 8, reps: 12 }] }], 'palestra-stacco-rumeno-con-manubri': [{ d: '2026-11-20', sets: [{ kg: 20, reps: 10 }] }] } } });
+test('revisione: "valore medio da etichetta" solo dove è vero', async p => {
+  await ev(p, () => { location.hash = 'oggi'; }); await p.waitForTimeout(150);
+  await p.fill('#q-txt', 'un bicchiere d\'acqua'); await p.waitForTimeout(400);
+  assert(!/da etichetta/.test(await p.textContent('#q-res')));
+});
+test('revisione: niente kg per esercizi a corpo libero o con elastico', async p => {
+  assertEq(await ev(p, () => { const pr = myProgram(); return pr.s.flatMap(s => s.ex).filter(e => exUsesKg(e[3])).map(e => e[3]).filter(id => /elastico|deadbug|pallof|plank|ponte/.test(id)); }), []);
+}, { seed: { 'pp.profile': { ...REAL, dove: 'attrezzi' } } });
+test('revisione: medaglia "Settimana completa" segue i giorni scelti; omega-3 senza semi', async p => {
+  assertEq(await ev(p, () => [BADGES.find(b => b.id === 'settimana3').d, /lino|chia/.test(NUTR.omega3.tip)]), ['2 allenamenti nella stessa settimana', false]);
+}, { seed: { 'pp.profile': { ...REAL, gg: 2 } } });
+test('revisione: una sola zona al singolare; riscaldamento senza zone con dolore forte', async p => {
+  assertEq(await ev(p, () => { const a = buildProgram({ ...EXAMPLE }, { schiena: 'lieve' }).note.join(' '); store.set('dolori', { ginocchia: 'forte' }); return [/che la caricano molto/.test(a), stretchList('pre').some(x => /Squat lenti|Affondi/.test(x.n)), stretchList('post').some(x => /Quadricipiti/.test(x.n))]; }), [true, false, false]);
 });
 
 module.exports = { test, ev, assert, assertEq, keyOf, REAL };

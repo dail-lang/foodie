@@ -31,7 +31,7 @@ ING = {
  'Cioccolato fondente 85%': '203020', 'Cracker integrali': '001030', 'Edamame sgusciati (surgelati)': 'ch14160',
  "Farina d'avena": '000200', 'Lievito per dolci': [], 'Banana congelata a rondelle': '007510',
  'Biscotti secchi integrali': '000910', 'Farina integrale': '000240',
- 'Lievito istantaneo per torte salate': [], 'Mozzarella light': '164820', 'Rucola': '005460',
+ 'Lievito istantaneo per torte salate': [], 'Mozzarella light': [['164820', 60], ['150030', 40]], 'Rucola': '005460',
  'Corn flakes senza zucchero': '003020', 'Albume': '182010', 'Pasta integrale corta': '000850',
  'Fiocchi di latte': '170010', 'Savoiardi': '215000', 'Caffè': [], 'Fagioli neri cotti': '004105',
  'Uova (sbattute)': '181100', 'Datteri denocciolati': '007630', 'Pera': '007265',

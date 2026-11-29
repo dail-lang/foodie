@@ -91,7 +91,7 @@ def load():
             v['o3'] = (epa + dha) * 1000 if epa is not None and dha is not None else None
             v['cu'] = None  # la banca dati svizzera non riporta il rame
             _DB['ch%d' % r['id']] = {'n': r['n'], 'syn': r['syn'] or '', 'cat': r['cat'] or '', 'v': v,
-                                     'kcal': val(r['v'].get(KCAL)), 'w': [stem(w) for w in words(r['n'])],
+                                     'kcal': val(r['v'].get(KCAL)), 'm': [val(r['v'].get(c)) for c in (KCAL, 'Proteine (g)', 'Glucidi, disponibili (g)', 'Lipidi, totali (g)')], 'w': [stem(w) for w in words(r['n'])],
                                      'st': states(r['n'])}
     return _DB
 

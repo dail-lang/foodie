@@ -550,6 +550,9 @@ h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 .day.today{box-shadow:none}
 .card:hover,.tcard:hover,.next:hover,.nrow:hover,.offpick:hover{transform:none;border-color:transparent;background:color-mix(in srgb,var(--surface) 94%,var(--ink))}
 div.nrow:hover{background:var(--surface)}
+.pains summary{cursor:pointer;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:.5px solid var(--line)}
+.prow .chips{flex-wrap:nowrap}
 .note{background:var(--fill);border-radius:12px;color:var(--muted);font-size:.9375rem}
 .note b{color:var(--ink)}
 .myth,.tday,.hello,.pantry,.ck-use,.rnut,.hint{background:var(--surface);border-radius:var(--r)}
@@ -2485,7 +2488,7 @@ function openTip(i,from){
 }
 function closeTip(){ const d=$('tipd'); if(!d||!d.classList.contains('on')) return; d.classList.remove('on'); if(tipFrom&&document.contains(tipFrom)) tipFrom.focus(); tipFrom=null; }
 /* ---------- Backup ---------- */
-const BK_KEYS = ['profile','plan','favs','shop','mine','log','prog','timers','recent','badges','cooked','wlog','myfoods','products'];
+const BK_KEYS = ['profile','plan','favs','shop','mine','log','prog','timers','recent','badges','cooked','wlog','myfoods','products','dolori'];
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const BK_SHAPE={
   profile:v=>isObj(v)&&['peso','alt','eta'].every(k=>typeof v[k]==='number'&&v[k]>0),
@@ -2495,7 +2498,8 @@ const BK_SHAPE={
   log:v=>isObj(v)&&Object.values(v).every(d=>isObj(d)&&Array.isArray(d.items)),
   badges:isObj, cooked:v=>typeof v==='number'&&v>=0,
   myfoods:v=>Array.isArray(v), products:v=>Array.isArray(v),
-  wlog:v=>isObj(v)&&Object.values(v).every(a=>Array.isArray(a)&&a.every(e=>isObj(e)&&Array.isArray(e.sets)))
+  wlog:v=>isObj(v)&&Object.values(v).every(a=>Array.isArray(a)&&a.every(e=>isObj(e)&&Array.isArray(e.sets))),
+  dolori:v=>isObj(v)&&Object.entries(v).every(([z,l])=>z in ZONE&&(l==='lieve'||l==='forte'))
 };
 function exportData(){
   const data={}; BK_KEYS.forEach(k=>{ const v=store.get(k,undefined); if(v!==undefined) data[k]=v; });
@@ -2773,6 +2777,15 @@ function buildProgram(p0,pains){
       : 'Quando fai il numero massimo di ripetizioni in tutte le serie, passa alla versione più difficile: piegamenti dal pavimento, squat bulgaro con zaino, scendere in 3 secondi.',
     note:[...new Set(note)] };
 }
+// dolori: zona → 'lieve' | 'forte'; restano finché non tocchi "Passato"
+function setPain(z,l){ if(!(z in ZONE)) return; const d={...store.get('dolori',{})}; if(l==='lieve'||l==='forte') d[z]=l; else delete d[z]; store.set('dolori',d); }
+function painHTML(){
+  const d=store.get('dolori',{}), any=Object.keys(d).length;
+  const b=(z,l,t)=>`<button class="chip" data-act="pain" data-z="${z}" data-l="${l}" aria-pressed="${l!==''&&d[z]===l}">${t}</button>`;
+  return `<details class="panel pains" ${any?'open':''}><summary><b>Ti fa male qualcosa?</b> <span class="muted">${any?Object.keys(d).map(z=>`${ZONE[z].toLowerCase()} (${d[z]})`).join(', '):'La scheda si adatta'}</span></summary>
+    <p class="muted" style="margin:0;font-size:.9375rem"><b>Lieve</b>: cambio gli esercizi che caricano molto la zona. <b>Forte</b>: li tolgo tutti; fatti vedere da un medico o da un fisioterapista.</p>
+    ${Object.entries(ZONE).map(([z,n])=>`<div class="prow"><span>${n}</span><div class="chips" role="group" aria-label="${n}">${b(z,'',d[z]?'Passato':'No')}${b(z,'lieve','Lieve')}${b(z,'forte','Forte')}</div></div>`).join('')}</details>`;
+}
 // scheda personale: dal profilo e dai dolori; ricalcolata solo quando cambiano
 let MYP=null, MYPK='';
 function myProgram(){ const tp=trainProfile(profile), pains=store.get('dolori',{}), key=JSON.stringify([tp.liv,tp.dove,tp.gg,tp.min,tp.obj,pains]);
@@ -2861,7 +2874,9 @@ function workout(where,si,draft){
     if(st.step<0) body=stretchHTML('pre',true);
     else if(st.step>=n) body=stretchHTML('post',true);
     else { const [nm,sr,cue]=S.ex[st.step], id=exKey(where,S.ex[st.step]), P=parseSR(sr), sg=suggest(id,sr,gym), last=lastOf(id), rows=st.done[id];
+      const x=where==='mia'&&EXBY[S.ex[st.step][3]], zs=x?Object.keys(ZONE).sort((a,b)=>(x.art[b]||0)-(x.art[a]||0)):[];
       body=`<div class="eyebrow">Esercizio ${st.step+1} di ${n} · ${esc(sr)}</div><p class="ck-step">${esc(nm)}</p><p class="muted" style="margin:0">${esc(cue)}</p>
+        ${x?`<div class="row"><button class="btn small" data-act="wohurt" aria-expanded="${!!st.hurt}">Mi fa male</button></div>${st.hurt?`<div class="chips" role="group" aria-label="Dove ti fa male?">${zs.map(z=>`<button class="chip" data-hz="${z}">${ZONE[z]}</button>`).join('')}</div>`:''}`:''}
         <div class="hint">${esc(sg.text)}</div>${last?`<p class="muted" style="margin:0;font-size:.88rem">Ultima volta: ${fmtSets(last,P.unit)}</p>`:''}
         <div class="sets">${rows.map((d,i)=>`<div class="setrow ${d.ok?'ok':''}" id="row-${i}"><span class="sn">Serie ${i+1}</span>${gym?`<label>kg<input id="set-${i}-kg" type="number" step="0.5" min="0" inputmode="decimal" value="${d.kg??''}"></label>`:''}<label>${P.unit==='s'?'sec':'rip.'}<input id="set-${i}-reps" type="number" min="0" inputmode="numeric" value="${d.reps??''}" placeholder="${P.min??''}"></label><button class="tick ${d.ok?'on':''}" data-set="${i}" aria-pressed="${d.ok}" aria-label="Serie ${i+1} fatta">${CHECK}</button></div>`).join('')}</div>`; }
     root.innerHTML=`<div class="cook wo-run" role="dialog" aria-modal="true" aria-label="Allenamento ${esc(S.n)}">
@@ -2872,6 +2887,13 @@ function workout(where,si,draft){
     $('wo-x').onclick=()=>woClose(false); $('wo-prev').onclick=()=>{ st.step=Math.max(-1,st.step-1); saveDraft(); draw(); };
     if($('wo-next')) $('wo-next').onclick=()=>{ st.step=Math.min(n,st.step+1); saveDraft(); draw(); };
     if($('wo-end')) $('wo-end').onclick=finish;
+    const hb=root.querySelector('[data-act="wohurt"]'); if(hb) hb.onclick=e=>{ e.stopPropagation(); st.hurt=!st.hurt; draw(); };
+    // zona scelta: dolore lieve e l'esercizio si cambia subito con quello della scheda aggiornata
+    root.querySelectorAll('[data-hz]').forEach(b=>b.onclick=()=>{ setPain(b.dataset.hz,'lieve'); st.hurt=false;
+      const nw=myProgram().s[si], old=S.ex[st.step], rep2=(nw&&nw.ex.find(e=>e[4]&&!S.ex.some(o=>o[3]===e[3])))||(nw&&nw.ex[st.step]);
+      if(rep2&&rep2[3]!==old[3]){ S.ex[st.step]=rep2; const id=exKey(where,rep2), P2=parseSR(rep2[1]), sg2=suggest(id,rep2[1],gym);
+        st.done[id]=st.done[id]||Array.from({length:P2.sets},()=>({kg:sg2.kg,reps:null,ok:false})); }
+      saveDraft(); draw(); });
     root.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const [ph,i]=b.dataset.st.split('-'), x=STRETCH[ph][+i]; addTimer(x.n+(/per lato/.test(x.d)?' · cambia lato a metà':''),x.s); b.textContent='Timer avviato'; b.disabled=true; });
     if(st.step>=0&&st.step<n){ const [nm]=S.ex[st.step], id=exKey(where,S.ex[st.step]), rows=st.done[id], P=parseSR(S.ex[st.step][1]);
       rows.forEach((d,i)=>{ const k=$('set-'+i+'-kg'), r=$('set-'+i+'-reps');
@@ -4069,6 +4091,7 @@ const HANDLERS = {
   wostart:t=>workout(t.dataset.w,+t.dataset.s),
   woresume:()=>{ const d=store.get('wodraft',null); if(d&&d.where==='mia') myProgram(); if(d&&WK[d.where]&&WK[d.where].s[d.si]) workout(d.where,d.si,d); },
   wodiscard:()=>{ store.set('wodraft',null); viewAllenamento(); },
+  pain:t=>{ setPain(t.dataset.z,t.dataset.l||null); const y=window.scrollY; viewAllenamento(); window.scrollTo(0,y); const b=document.querySelector(`[data-act="pain"][data-z="${t.dataset.z}"][data-l="${t.dataset.l}"]`); if(b) b.focus(); },
   train:t=>{ const k=t.dataset.k, cur=log[k]&&log[k].train; setTrain(k, cur===t.dataset.v?null:t.dataset.v); render(); },
   rmprog:t=>{ prog=prog.filter(x=>String(x.t)!==t.dataset.d); store.set('prog',prog); viewOggi(); }
 };

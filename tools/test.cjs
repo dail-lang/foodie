@@ -1444,6 +1444,35 @@ test('allenamento: lo storico vecchio vale ancora', async p => {
   assertEq(await ev(p, () => { const pr = buildProgram(trainProfile(profile), {}), e = pr.s.flatMap(s => s.ex).find(x => x[3] === 'po-panca'); return [!!e, /60 kg/.test(suggest('x-po-panca', e[1], true).text)]; }), [true, true]);
 }, { seed: { 'pp.profile': { ...REAL, dove: 'palestra' }, 'pp.wlog': { 'palestra-panca-piana-con-bilanciere-o-manubri': [{ d: '2026-11-20', sets: [{ kg: 60, reps: 8 }, { kg: 60, reps: 7 }, { kg: 60, reps: 7 }] }] } } });
 
+test('dolori: lieve cambia gli esercizi pesanti per la zona', async p => {
+  assertEq(await ev(p, () => { const P = { ...EXAMPLE, liv: 'base', dove: 'casa', gg: 3, min: 45 }, ex = pr => pr.s.flatMap(s => s.ex);
+    const z = buildProgram(P, { ginocchia: 'lieve' }), f = buildProgram(P, { ginocchia: 'forte' }), all = buildProgram(P, Object.fromEntries(['schiena', 'ginocchia', 'spalle', 'polsi', 'gomiti', 'collo', 'anche', 'caviglie'].map(k => [k, 'forte'])));
+    const load = e => EX.find(x => x.id === e[3]).art.ginocchia || 0;
+    return [ex(z).every(e => load(e) < 2), ex(z).some(e => e[4] === 'ginocchia'), ex(f).every(e => load(e) < 1), f.note.some(t => /medico|fisioterapista/.test(t)), all.s.length >= 2 && all.s.every(s => s.ex.length >= 1)]; }),
+    [true, true, true, true, true]);
+});
+test('dolori: la sezione salva e la scheda si aggiorna', async p => {
+  await ev(p, () => { location.hash = 'allenamento'; }); await p.waitForTimeout(150);
+  await p.click('.pains summary'); await p.waitForTimeout(50);
+  await p.click('[data-act="pain"][data-z="ginocchia"][data-l="lieve"]'); await p.waitForTimeout(100);
+  const a = [/Cambiato per: ginocchia/.test(await p.textContent('#v-allenamento')), await ev(p, () => store.get('dolori', {}).ginocchia)];
+  await p.click('[data-act="pain"][data-z="ginocchia"][data-l=""]'); await p.waitForTimeout(100);
+  const b = [/Cambiato per: ginocchia/.test(await p.textContent('#v-allenamento')), await ev(p, () => store.get('dolori', {}).ginocchia || null)];
+  assertEq([...a, ...b], [true, 'lieve', false, null]);
+}, { seed: { 'pp.profile': REAL } });
+test('dolori: "Mi fa male" durante l\'allenamento cambia subito l\'esercizio', async p => {
+  await ev(p, () => { location.hash = 'allenamento'; }); await p.waitForTimeout(150);
+  await p.locator('[data-act="wostart"][data-s="0"]').click(); await p.waitForTimeout(80); await p.click('#wo-next'); await p.waitForTimeout(60);
+  const before = await p.textContent('.ck-step');
+  await p.click('[data-act="wohurt"]'); await p.waitForTimeout(60);
+  await p.click('[data-hz="ginocchia"]'); await p.waitForTimeout(80);
+  const after = await p.textContent('.ck-step');
+  assertEq([before, after !== before, await ev(p, () => store.get('dolori', {}).ginocchia), await ev(p, n => { const x = EX.find(e => e.n === n); return x && (x.art.ginocchia || 0) < 2; }, after)], ['Squat a corpo libero', true, 'lieve', true]);
+}, { seed: { 'pp.profile': REAL } });
+test('dolori: backup e ripristino', async p => {
+  assertEq(await ev(p, () => [BK_KEYS.includes('dolori'), BK_SHAPE.dolori({ ginocchia: 'lieve', spalle: 'forte' }), BK_SHAPE.dolori({ ginocchia: 'tanto' }), BK_SHAPE.dolori([])]), [true, true, false, false]);
+});
+
 module.exports = { test, ev, assert, assertEq, keyOf, REAL };
 
 (async () => {

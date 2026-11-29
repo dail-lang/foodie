@@ -151,6 +151,18 @@ def build():
             if d['v'][i] is None and x is not None and not (k == 'na' and salted):
                 d['v'][i] = round(x * f, 3); d['eu'] |= 1 << i; n_eu += 1
     print(f'{n_eu} valori dalla Banca dati svizzera')
+    # controllo: un abbinamento svizzero non può essere un alimento diverso (≥ 3 nutrienti in comune lontani più di 2,5 volte)
+    bad = []
+    for c, fix in nutr_map.CH_FIX.items():
+        if c not in db: continue
+        sid, scale = (fix if isinstance(fix, tuple) else (fix, None)); s_ = CH['ch%d' % sid]
+        name, _e, v0 = parse(c); v0.pop('_m', None); kc = v0.pop('_kcal')
+        f = (kc / s_['kcal']) if scale == 'k' and kc and s_['kcal'] else 1
+        far = [k for k in ['ca', 'fe', 'kk', 'mg', 'p', 'zn', 'vC', 'b1', 'b2']
+               if v0.get(k) and s_['v'].get(k) and v0[k] > .5 and s_['v'][k] * f > .5 and not (1 / 2.5 < v0[k] / (s_['v'][k] * f) < 2.5)]
+        if len(far) >= 3: bad.append(f"{c} {name} ↔ {s_['n']}: {', '.join(far)}")
+    if bad:
+        sys.exit('Abbinamenti svizzeri da correggere in nutr_map.CH_FIX:\n' + '\n'.join(bad))
     # i vegetali non contengono B12 né vitamina D (tranne i funghi per la D): 0, non "dato mancante"
     ib12, ivd = KEYS.index('b12'), KEYS.index('vD')
     for c, d in db.items():

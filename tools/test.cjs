@@ -1568,6 +1568,16 @@ test('controllo: un cucchiaio d\'olio pesa uguale ovunque', async p => {
   assertEq(await ev(p, () => [CUCCH_G["Olio extravergine d'oliva"], calcRows("un cucchiaio di olio", {}, [])[0].g, /1 cucchiaio d'olio = 10 g/.test(document.documentElement.innerHTML)]), [10, 10, true]);
 });
 
+test('controllo: nessun valore fuori scala nei cibi usati', async p => {
+  assertEq(await ev(p, () => { const used = new Set(); Object.values(ING_CREA).concat(Object.values(FOOD_CREA)).forEach(m => { if (typeof m === 'string') used.add(m); else if (Array.isArray(m)) m.forEach(x => used.add(x[0])); });
+    const I = k => NUT_KEYS.indexOf(k), out = [];
+    const rules = [['vC', 200, /peperon|prezzemol|kiwi|ribes|peperoncin/i], ['na', 2500, /sal[ae]|salamoia|dado|soia|olive|acciug|formagg|parmig|grana|pecorin|bresaola|prosciut|salame|ketchup|maionese|pangrattato|cracker|patatine|senape/i],
+      ['fe', 15, /cacao|fegato|lenticch|ceci|fagiol|soia|quinoa|sesamo|zucca|lino|chia|cocco/i], ['b12', 30, /fegato|vongol|cozz|ostric/i], ['vD', 25, /salmone|sgombro|aringa|sardin|tonno|anguilla/i],
+      ['i', 300, /merluzz|nasell|cozz|alga|pesce|baccal/i], ['vA', 2000, /fegato|carot|patata dolce|zucca|spinac|cavolo/i]];
+    used.forEach(c => { const d = NUTDB[c]; if (!d) return; rules.forEach(([k, max, ok]) => { const v = d.v[I(k)]; if (v != null && v > max && !ok.test(d.n)) out.push(c + ' ' + d.n + ' ' + k + '=' + v); }); });
+    return out; }), []);
+});
+
 module.exports = { test, ev, assert, assertEq, keyOf, REAL };
 
 (async () => {

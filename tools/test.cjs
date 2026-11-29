@@ -504,8 +504,7 @@ test('fagottino di mele non è pain au chocolat', async p => { assert(await ev(p
 const PIECE_REF = {
   'zucchero': [5, 'CREA'], 'birra': [330, 'CREA'], 'cornetto': [60, 'CREA'], 'brioche': [60, 'CREA'], 'croissant': [60, 'CREA'], 'cornetto crema': [60, 'CREA'],
   'cornetto cioccolato': [60, 'CREA'], 'cornetto marmellata': [60, 'CREA'], 'biscotti': [8, 'CREA'], 'biscotti secchi': [8, 'CREA'], 'biscotto': [8, 'CREA'], 'frollini': [10, 'CREA'],
-  'biscotti frollini': [10, 'CREA'], 'biscotti al cioccolato': [10, 'CREA'], 'gocciole': [10, 'etichetta'], 'pan di stelle': [10, 'etichetta'], 'fette biscottate': [9, 'CREA'], 'fetta biscottata': [9, 'CREA'],
-  'fette': [9, 'CREA'], 'yogurt': [125, 'CREA'], 'yogurt bianco': [125, 'CREA'], 'yogurt intero': [125, 'CREA'], 'yogurt greco': [170, 'CREA'], 'greco': [170, 'CREA'],
+  'biscotti frollini': [10, 'CREA'], 'biscotti al cioccolato': [10, 'CREA'], 'gocciole': [10, 'etichetta'], 'pan di stelle': [10, 'etichetta'], 'fette biscottate': [9, 'CREA'], 'fetta biscottata': [9, 'CREA'], 'yogurt': [125, 'CREA'], 'yogurt bianco': [125, 'CREA'], 'yogurt intero': [125, 'CREA'], 'yogurt greco': [170, 'CREA'], 'greco': [170, 'CREA'],
   'skyr': [170, 'CREA'], 'yogurt alla frutta': [125, 'CREA'], 'yogurt frutta': [125, 'CREA'], 'pane': [35, 'CREA'], 'pane bianco': [35, 'CREA'], 'rosetta': [60, 'USDA'],
   'baguette': [250, 'USDA'], 'pane integrale': [35, 'CREA'], 'pane di segale': [35, 'CREA'], 'pane ai cereali': [35, 'CREA'], 'piadina': [100, 'CREA'], 'piadina farcita': [250, 'CREA'],
   'piadina crudo': [250, 'CREA'], 'piadina prosciutto': [250, 'CREA'], 'crackers': [25, 'CREA'], 'cracker': [25, 'CREA'], 'grissini': [6, 'CREA'], 'grissino': [6, 'CREA'],
@@ -1549,6 +1548,24 @@ test('controllo: ricette entro il 10% dagli ingredienti', async p => {
 test('controllo: numeri nei consigli coerenti con la ricetta', async p => {
   assertEq(await ev(p, () => R.filter(r => { const t = String(r.h || '') + ' ' + r.n, k = t.match(/circa (\d+)\s*kcal/), lt = t.match(/meno di (\d+)\s*kcal/), g = t.match(/(\d+)\s*g di proteine/);
     return (k && Math.abs(+k[1] - r.k) / r.k > .15) || (lt && r.k >= +lt[1]) || (g && Math.abs(+g[1] - r.p) / r.p > .15); }).map(r => r.id)), []);
+});
+
+test('controllo: cibi senza tabella coerenti con i loro macro', async p => {
+  assertEq(await ev(p, () => FOODS.filter(f => !f.crea && !f.prod && !f.mine && f.k > 20 && !/birra|vino|spritz|cocktail|amaro|liquor|limoncello|grappa|whisky|vodka|rum|gin|prosecco|sangria|mojito|negroni|aperol/i.test(f.n + ' ' + f.kw))
+    .filter(f => { const a = 4 * f.p + 4 * f.c + 9 * f.f + 2 * (f.fib || 0); return Math.abs(a - f.k) / f.k > .15; }).map(f => f.n + ' ' + f.k + '≠' + Math.round(4 * f.p + 4 * f.c + 9 * f.f))), []);
+});
+test('controllo: composizioni del calcolatore al massimo 105 g', async p => {
+  assertEq(await ev(p, () => Object.entries(FOOD_CREA).filter(([, m]) => Array.isArray(m) && m.reduce((s, x) => s + x[1], 0) > 105).map(([n]) => n)), []);
+});
+test('controllo: porzioni plausibili', async p => {
+  assertEq(await ev(p, () => FOODS.filter(f => !f.prod && !f.mine).filter(f => !(f.por >= 1 && f.por <= 600) || (f.pz && !(f.pz >= 1 && f.pz <= 700))).map(f => f.n + ' ' + f.por + '/' + f.pz)), []);
+});
+
+test('controllo: una fetta di pane è pane', async p => {
+  assertEq(await ev(p, () => ['una fetta di pane', 'due fette di pane integrale', '2 fette biscottate'].map(t => { const r = calcRows(t, {}, [])[0]; return r.food.n + ' ' + Math.round(r.g); })), ['Pane bianco 35', 'Pane integrale 70', 'Fette biscottate 18']);
+});
+test('controllo: un cucchiaio d\'olio pesa uguale ovunque', async p => {
+  assertEq(await ev(p, () => [CUCCH_G["Olio extravergine d'oliva"], calcRows("un cucchiaio di olio", {}, [])[0].g, /1 cucchiaio d'olio = 10 g/.test(document.documentElement.innerHTML)]), [10, 10, true]);
 });
 
 module.exports = { test, ev, assert, assertEq, keyOf, REAL };

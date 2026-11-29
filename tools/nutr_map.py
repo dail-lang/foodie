@@ -62,7 +62,8 @@ ING = {
 }
 # grammi per unità
 PZ_G = {'Uova': 55, 'Tortillas di mais': 30, 'Tortillas integrali': 60}
-CUCCH_G = {"Olio extravergine d'oliva": 13.5, 'Olio di sesamo': 13.5, 'Salsa di soia (tamari)': 16}
+# un cucchiaio d'olio = 10 g, la porzione standard LARN (uguale nel calcolatore e nella scheda ricetta)
+CUCCH_G = {"Olio extravergine d'oliva": 10, 'Olio di sesamo': 10, 'Salsa di soia (tamari)': 16}
 
 # Alimento CREA → alimento della Banca dati svizzera usato per i valori che CREA non ha.
 # n = stesso alimento; (n, 'k') = stato diverso (es. crudo → cotto): valori scalati sulle calorie CREA.

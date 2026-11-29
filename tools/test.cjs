@@ -1389,6 +1389,20 @@ test('ricette: calorie coerenti con gli ingredienti', async p => {
   assertEq(await ev(p, () => R.filter(r => !r.tags.includes('mia')).filter(r => { const x = recipeMacros(r); return x.cov >= .9 && Math.abs(x.k - r.k) / x.k > .2; }).map(r => r.id)), []);
 });
 
+test('fonte di: dai valori veri, ≥ 15% del fabbisogno', async p => {
+  assertEq(await ev(p, () => { const T = nutTargets(profile); const wrong = [];
+    R.forEach(r => { const n = nutOfRecipe(r, 1); Object.entries(MI_KEY).forEach(([m, k]) => { const i = NUT_KEYS.indexOf(k), src = n.c[i] >= .6 && n.v[i] >= .15 * T[i]; if (src !== r.mi.includes(m)) wrong.push(r.id + ':' + m); }); });
+    return [wrong.slice(0, 5), R.find(r => r.id === 'yogurt-bosco').mi.includes('calcio')]; }), [[], true]);
+});
+test('fonte di: filtro Superfood e "Nutrienti chiave" usano la stessa lista', async p => {
+  await ev(p, () => { location.hash = 'ricette'; }); await p.waitForTimeout(150);
+  await p.click('[data-flt="superfood"]'); await p.waitForTimeout(150);
+  const r = await ev(p, () => { const ids = [...document.querySelectorAll('#cards .card')].map(c => c.dataset.open); return [ids.length > 0, ids.every(id => byId[id].mi.length >= 5), ids[0]]; });
+  await ev(p, id => openRecipe(id, 1), r[2]); await p.waitForTimeout(100);
+  const t = await ev(p, id => [document.querySelectorAll('#ov .mic .tag.sfm').length, byId[id].mi.length], r[2]);
+  assertEq([r[0], r[1], t[0] === t[1] && t[1] > 0], [true, true, true]);
+}, { seed: { 'pp.profile': REAL } });
+
 module.exports = { test, ev, assert, assertEq, keyOf, REAL };
 
 (async () => {

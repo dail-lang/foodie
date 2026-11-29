@@ -1535,6 +1535,14 @@ test('revisione: una sola zona al singolare; riscaldamento senza zone con dolore
   assertEq(await ev(p, () => { const a = buildProgram({ ...EXAMPLE }, { schiena: 'lieve' }).note.join(' '); store.set('dolori', { ginocchia: 'forte' }); return [/che la caricano molto/.test(a), stretchList('pre').some(x => /Squat lenti|Affondi/.test(x.n)), stretchList('post').some(x => /Quadricipiti/.test(x.n))]; }), [true, false, false]);
 });
 
+/* ---------- Controllo completo dei dati ---------- */
+test('controllo: ogni ingrediente ha dati', async p => {
+  assertEq(await ev(p, () => [R.filter(r => !r.tags.includes('mia') && recipeMacros(r).cov < .9).map(r => r.id), Object.entries(ING_CREA).filter(([, v]) => v == null).map(([k]) => k)]), [[], []]);
+});
+test('controllo: collegamenti con lo stato giusto', async p => {
+  assertEq(await ev(p, () => [ING_CREA['Polpo cotto'][0][1] > 100, ING_CREA['Formaggio a fette light'], R.find(r => r.id === 'porridge-mela').ing.some(i => /latte/i.test(i[0]))]), [true, 'ch558', false]);
+});
+
 module.exports = { test, ev, assert, assertEq, keyOf, REAL };
 
 (async () => {

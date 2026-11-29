@@ -1,4 +1,6 @@
 # Collegamenti ingredienti/cibi di Foodie → alimenti CREA (codice) o composizioni [[codice, grammi per 100 g], ...].
+# Polpo cotto: 160 g di crudo per 100 g di cotto (perde ~40% d'acqua). Tortillas di mais: 60% farina di mais.
+# Pesce spada: tonno, il pesce più simile presente nelle tabelle.
 # 'chNNN' = alimento della Banca dati svizzera (USAV) quando CREA non lo ha. None = nessun dato. [] = quantità trascurabile (spezie, lievito, caffè).
 # Equivalenti: quando CREA non ha l'alimento ma uno nutrizionalmente quasi uguale (es. skyr → yogurt greco 0%).
 
@@ -39,23 +41,23 @@ ING = {
  'Mango': '007590', 'Granola fatta in casa': [['003030', 60], ['008540', 20], ['210010', 20]],
  'Semi di zucca': 'ch276', 'Peperoni': '005600', 'Salmone affumicato': '122410', 'Mirtilli': '007760',
  'Burro di mandorle': '008540', 'Skyr': '150030', 'Salmone fresco abbattuto': '122400',
- 'Semi di sesamo': 'ch280', 'Cipolla': '005300', 'Piselli': '004700', 'Tortillas di mais': None,
+ 'Semi di sesamo': 'ch280', 'Cipolla': '005300', 'Piselli': '004700', 'Tortillas di mais': [['000260', 60]],
  'Macinato di tacchino': '106710', 'Pangrattato integrale': '000570', 'Spaghetti integrali': '000850',
  'Pangrattato': '000570', 'Pomodori secchi': 'ch13463', 'Pistacchi': '008600', 'Fagioli rossi cotti': '004105',
  'Farro perlato': '000020', 'Controfiletto di manzo': '101190', 'Grana': '162410',
- 'Funghi champignon': '006000', 'Farro': '000020', 'Pesce spada': None, 'Ananas': '007460',
+ 'Funghi champignon': '006000', 'Farro': '000020', 'Pesce spada': '123500', 'Ananas': '007460',
  'Zucca': '005720', 'Lenticchie rosse secche': '004500', 'Filetti di orata': '121720',
  'Sfoglie per lasagne': '000870', 'Gnocchi di patate': '006590', 'Noodles di riso': '000100',
- 'Germogli di soia': '005350', 'Arachidi': '008500', 'Tortillas integrali': None,
+ 'Germogli di soia': '005350', 'Arachidi': '008500', 'Tortillas integrali': '000590',
  'Lattuga romana': '005410', 'Fragole': '007730', 'Semi di lino macinati': 'ch277', 'Mais per popcorn': '000060',
  'Agar agar': [], 'Barbabietola cotta': '005065', 'Tahina': 'ch408', 'Bevanda di avena': 'ch14114',
  'Curcuma in polvere': [], 'Zenzero fresco': [], 'Sardine (filetti)': '122800', 'Cavolo nero': 'ch13400',
  'Bietola': '005080', 'Tè verde': [], 'Cavolfiore': '005160', 'Panino integrale': '000550',
  'Muesli senza zucchero': '003040', 'Pesca': '007290', 'Bagel integrale': '000550',
  'Formaggio spalmabile light': '170510', 'Melanzane': '005500', 'Filetti di branzino': '123220',
- 'Fesa di manzo a straccetti': '101160', 'Riso venere precotto': '000140', 'Polpo cotto': '127150',
+ 'Fesa di manzo a straccetti': '101160', 'Riso venere precotto': '000140', 'Polpo cotto': [['127150', 160]],
  'Bresaola': '110020', 'Cavolo riccio': 'ch13400', 'Grissini integrali': '002000', 'Farina di ceci': '004000',
- 'Formaggio a fette light': '170510', 'Senape': [], 'Sovracosce di pollo senza pelle': '106610',
+ 'Formaggio a fette light': 'ch558', 'Senape': [], 'Sovracosce di pollo senza pelle': '106610',
  'Nocciole': '008550', 'Fette biscottate integrali': '001510',
 }
 # grammi per unità

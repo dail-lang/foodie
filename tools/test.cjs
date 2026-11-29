@@ -1412,6 +1412,21 @@ test('voto: fibre in grammi come nei nutrienti', async p => {
   assert(/15\/\d+ g/.test(t), t);
 });
 
+test('allenamento: la scheda segue il profilo', async p => {
+  assertEq(await ev(p, () => { const P = (o) => ({ ...EXAMPLE, liv: 'base', dove: 'casa', gg: 3, min: 45, ...o });
+    const a = buildProgram(P({}), {}), b = buildProgram(P({ gg: 4, min: 30, dove: 'palestra' }), {}), c = buildProgram(P({ gg: 5, min: 75, liv: 'esperto' }), {});
+    const eqOk = a.s.every(s => s.ex.every(e => EX.find(x => x.id === e[3]).eq === 'nessuno'));
+    return [a.s.length, a.days, a.s[0].ex.length, b.s.length, b.days, b.s[0].ex.length, c.days.length, c.s[0].ex.length, eqOk, JSON.stringify(buildProgram(P({}), {})) === JSON.stringify(a)]; }),
+    [2, [0, 2, 4], 5, 4, [0, 1, 3, 4], 4, 5, 7, true, true]);
+});
+test('allenamento: ripetizioni dall\'obiettivo e spalle per lo skinny fat', async p => {
+  assertEq(await ev(p, () => { const P = (o) => ({ ...EXAMPLE, liv: 'medio', dove: 'attrezzi', gg: 3, min: 45, ...o });
+    const mainOf = pr => pr.s.flatMap(s => s.ex).filter(e => EX.find(x => x.id === e[3]).main && EX.find(x => x.id === e[3]).unit === 'rip');
+    const r = buildProgram(P({ obj: 'ricomp' }), {}), g = buildProgram(P({ obj: 'giu' }), {});
+    return [mainOf(r).every(e => /× 6–12/.test(e[1])), r.s.every(s => s.ex.some(e => EX.find(x => x.id === e[3]).mov === 'laterali')), mainOf(g).every(e => /× 8–15/.test(e[1])),
+      buildProgram(P({ obj: 'ricomp', min: 30 }), {}).s.every(s => s.ex.some(e => EX.find(x => x.id === e[3]).mov === 'laterali'))]; }), [true, true, true, true]);
+});
+
 module.exports = { test, ev, assert, assertEq, keyOf, REAL };
 
 (async () => {

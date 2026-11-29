@@ -2634,6 +2634,139 @@ const RULES = [
  ['Pazienza: 8–12 settimane','I primi cambiamenti allo specchio arrivano dopo 2–3 mesi di costanza. Misura il giro vita ogni 2 settimane.']
 ];
 /* ---------- Allenamento guidato, registro pesi, stretching ---------- */
+/* ---------- Allenamento personalizzato: libreria di esercizi ----------
+   mov = movimento; eq = attrezzi minimi ('nessuno' casa senza attrezzi, 'attrezzi' manubri o elastici, 'palestra');
+   liv = livello minimo (0 base, 1 medio, 2 esperto); art = articolazioni caricate (1 poco, 2 molto);
+   unit = 'rip' | 's' (secondi) | 'lato' (ripetizioni per gamba o per lato); main = fondamentale; old = vecchi id dello storico. */
+const ZONE={schiena:'Schiena bassa',ginocchia:'Ginocchia',spalle:'Spalle',polsi:'Polsi',gomiti:'Gomiti',collo:'Collo',anche:'Anche',caviglie:'Caviglie'};
+const X=(id,n,mov,eq,liv,art,unit,main,cue,old)=>({id,n,mov,eq,liv,art,unit,main,cue,old:old||[]});
+const EX=[
+ // squat
+ X('sq-cl','Squat a corpo libero','squat','nessuno',0,{ginocchia:2,anche:1,caviglie:1},'rip',true,'Piedi larghi come le spalle, scendi fino a cosce parallele, peso sui talloni. Troppo facile? Pausa di 2 secondi in basso.',['casa-squat-a-corpo-libero']),
+ X('sq-box','Squat sulla sedia','squat','nessuno',0,{ginocchia:1,anche:1},'rip',true,'Siediti piano sulla sedia e rialzati senza slancio: la sedia limita la profondità e protegge le ginocchia.'),
+ X('sq-goblet','Goblet squat con manubrio','squat','attrezzi',0,{ginocchia:2,anche:1,schiena:1},'rip',true,'Manubrio al petto, gomiti in dentro, scendi tra le ginocchia con la schiena dritta.'),
+ X('sq-bil','Squat con bilanciere','squat','palestra',1,{ginocchia:2,schiena:2,anche:1},'rip',true,'Il re degli esercizi per le gambe. Inizia leggero e cura la tecnica prima del carico.',['palestra-squat-con-bilanciere-o-goblet-squat']),
+ X('sq-pressa','Pressa per le gambe','squat','palestra',0,{ginocchia:2,anche:1},'rip',true,'Piedi a metà pedana, scendi finché la schiena resta appoggiata, non bloccare le ginocchia in alto.',['palestra-leg-press']),
+ X('sq-muro','Sedia al muro','squat','nessuno',0,{ginocchia:1},'s',true,'Schiena al muro, ginocchia a 90° o meno se fa fastidio. Tieni la posizione respirando.'),
+ // cerniera d'anca
+ X('hg-gm','Good morning a corpo libero','cerniera','nessuno',0,{schiena:1,anche:1},'rip',true,'Mani dietro la testa, ginocchia morbide, porta il bacino indietro con la schiena dritta.'),
+ X('hg-rdl','Stacco rumeno con manubri','cerniera','attrezzi',0,{schiena:2,anche:1},'rip',true,'Ginocchia leggermente piegate, bacino indietro, schiena neutra. Femorali e glutei.',['palestra-stacco-rumeno-con-manubri']),
+ X('hg-stacco','Stacco da terra con bilanciere','cerniera','palestra',1,{schiena:2,anche:1,ginocchia:1},'rip',true,'Bilanciere vicino alle tibie, schiena neutra, spingi il pavimento con i piedi.',['palestra-stacco-da-terra-o-trap-bar']),
+ X('hg-iper','Iperestensioni su panca a 45°','cerniera','palestra',0,{schiena:1,anche:1},'rip',true,'Piega dalle anche, non inarcare in alto: risali fino a una linea dritta.'),
+ // una gamba
+ X('mn-affondi','Affondi indietro','mono','nessuno',0,{ginocchia:1,anche:1,caviglie:1},'lato',false,'Passo lungo indietro, ginocchio posteriore quasi a terra, busto dritto.',['casa-affondi-indietro']),
+ X('mn-step','Step-up sulla sedia','mono','nessuno',0,{ginocchia:1,anche:1},'lato',false,'Sali spingendo con il tallone della gamba sopra, scendi piano.'),
+ X('mn-bulgaro','Squat bulgaro','mono','nessuno',1,{ginocchia:2,anche:1,caviglie:1},'lato',false,'Piede dietro su una sedia, scendi in verticale. Il più efficace per le gambe senza pesi.',['casa-squat-bulgaro']),
+ X('mn-affondi-db','Affondi con manubri','mono','attrezzi',0,{ginocchia:1,anche:1,caviglie:1},'lato',false,'Manubri lungo i fianchi, passo indietro controllato, busto dritto.'),
+ X('mn-bulgaro-db','Squat bulgaro con manubri','mono','attrezzi',1,{ginocchia:2,anche:1,caviglie:1},'lato',false,'Come il bulgaro, con un manubrio per mano: scendi in 2 secondi.'),
+ // spinta orizzontale
+ X('po-incl','Piegamenti su un tavolo','spintaO','nessuno',0,{spalle:1,polsi:1,gomiti:1},'rip',true,'Mani sul bordo di un tavolo stabile, corpo dritto, petto verso il bordo.'),
+ X('po-pieg','Piegamenti','spintaO','nessuno',0,{spalle:1,polsi:2,gomiti:1},'rip',true,'Corpo dritto come una tavola; se non riesci, ginocchia a terra. Fermati 1–2 ripetizioni prima del cedimento.',['casa-piegamenti']),
+ X('po-elastico','Spinte in avanti con elastico','spintaO','attrezzi',0,{spalle:1},'rip',true,'Elastico dietro la schiena, spingi in avanti all\'altezza del petto, polsi dritti.'),
+ X('po-panca-db','Distensioni con manubri a terra o su panca','spintaO','attrezzi',0,{spalle:1,gomiti:1,polsi:1},'rip',true,'Scapole strette, scendi finché i gomiti toccano il pavimento o poco sotto la panca.'),
+ X('po-panca','Panca piana con bilanciere o manubri','spintaO','palestra',0,{spalle:2,gomiti:1,polsi:1},'rip',true,'Scapole strette dietro, piedi a terra, porta il peso a metà petto.',['palestra-panca-piana-con-bilanciere-o-manubri']),
+ X('po-chest','Chest press alla macchina','spintaO','palestra',0,{spalle:1,gomiti:1},'rip',true,'Maniglie all\'altezza del petto, spingi senza staccare la schiena.'),
+ // spinta verticale
+ X('pv-muro','Scivolamenti al muro','spintaV','nessuno',0,{spalle:1},'rip',false,'Schiena e braccia al muro, fai scivolare le braccia in alto senza staccarle.'),
+ X('pv-pike','Pike push-up','spintaV','nessuno',1,{spalle:2,polsi:2,gomiti:1,collo:1},'rip',false,'Bacino in alto a V, porta la testa verso il pavimento tra le mani.',['casa-pike-push-up']),
+ X('pv-db','Lento avanti con manubri seduto','spintaV','attrezzi',0,{spalle:2,gomiti:1},'rip',false,'Schiena appoggiata, spingi in alto senza inarcare.',['palestra-military-press-con-manubri']),
+ X('pv-elastico','Spinte in alto con elastico','spintaV','attrezzi',0,{spalle:1,gomiti:1},'rip',false,'Elastico sotto i piedi, spingi in alto con il busto fermo.'),
+ X('pv-macchina','Shoulder press alla macchina','spintaV','palestra',0,{spalle:2,gomiti:1},'rip',false,'Schiena appoggiata, spingi fino a braccia quasi tese.'),
+ // tirata orizzontale
+ X('to-tavolo','Rematore sotto il tavolo','tirataO','nessuno',0,{spalle:1,gomiti:1,polsi:1},'rip',true,'Sdraiati sotto un tavolo robusto e tira il petto verso il bordo. Più i piedi sono lontani, più è difficile.',['casa-rematore-sotto-il-tavolo']),
+ X('to-zaino','Rematore con zaino','tirataO','nessuno',0,{schiena:1,gomiti:1},'rip',true,'Zaino carico, busto inclinato a 45°, tira verso l\'ombelico.',['casa-rematore-con-zaino']),
+ X('to-asciug','Rematore con asciugamano alla porta','tirataO','nessuno',0,{gomiti:1,polsi:1},'rip',true,'Asciugamano attorno alla maniglia di una porta chiusa, piedi vicini alla porta, tira il petto verso le mani.'),
+ X('to-db','Rematore con manubrio appoggiato','tirataO','attrezzi',0,{gomiti:1},'lato',true,'Mano e ginocchio su una sedia o panca, tira il manubrio verso il fianco.',['palestra-rematore-con-manubrio']),
+ X('to-elastico','Rematore con elastico','tirataO','attrezzi',0,{gomiti:1},'rip',true,'Elastico fissato davanti a te, tira verso l\'ombelico stringendo le scapole.'),
+ X('to-petto','Rematore con petto appoggiato','tirataO','palestra',0,{gomiti:1},'rip',true,'Petto sulla panca inclinata: la schiena bassa resta scarica.'),
+ X('to-cavo','Pulley basso ai cavi','tirataO','palestra',0,{schiena:1,gomiti:1},'rip',true,'Busto fermo, tira verso l\'ombelico e controlla il ritorno.'),
+ // tirata verticale
+ X('tv-w','Superman con tirata a W','tirataV','nessuno',0,{schiena:1,spalle:1},'rip',false,'Sdraiato a pancia in giù, solleva il petto e tira i gomiti verso i fianchi a W.'),
+ X('tv-elastico','Lat pulldown con elastico','tirataV','attrezzi',0,{spalle:1,gomiti:1},'rip',false,'Elastico fissato in alto, tira verso il petto portando i gomiti giù.'),
+ X('tv-lat','Lat machine presa larga','tirataV','palestra',0,{spalle:1,gomiti:1},'rip',false,'Tira verso la parte alta del petto, petto in fuori, senza dondolare.',['palestra-lat-machine-presa-larga']),
+ X('tv-trazioni','Trazioni (anche assistite)','tirataV','palestra',1,{spalle:2,gomiti:2},'rip',false,'Parti da braccia tese, porta il mento sopra la sbarra; con l\'elastico o la macchina se servono.',['palestra-trazioni-anche-assistite']),
+ // glutei
+ X('gl-ponte','Ponte glutei','glutei','nessuno',0,{},'rip',false,'Spingi con i talloni e stringi i glutei in alto per 1 secondo.',['casa-ponte-glutei']),
+ X('gl-hip1','Hip thrust su una gamba','glutei','nessuno',1,{anche:1},'lato',false,'Schiena appoggiata al divano, spingi con un solo tallone.',['casa-hip-thrust-su-una-gamba']),
+ X('gl-hip-db','Hip thrust con manubrio','glutei','attrezzi',0,{anche:1},'rip',false,'Manubrio sul bacino, schiena al divano, spingi fino a una linea dritta.'),
+ X('gl-hip','Hip thrust con bilanciere','glutei','palestra',0,{anche:1,schiena:1},'rip',false,'Bilanciere con il cuscinetto sul bacino, mento verso il petto in alto.'),
+ // addome
+ X('co-deadbug','Dead bug','core','nessuno',0,{},'lato',false,'Schiena incollata a terra, allunga piano braccio e gamba opposti.',['casa-dead-bug']),
+ X('co-plank','Plank','core','nessuno',0,{spalle:1,schiena:1},'s',false,'Gomiti sotto le spalle, addome e glutei contratti, bacino in linea.',['casa-plank','palestra-plank-o-crunch-ai-cavi']),
+ X('co-lato','Plank laterale','core','nessuno',0,{spalle:1},'s',false,'Gomito sotto la spalla, corpo in linea; con le ginocchia a terra se è troppo difficile.'),
+ X('co-birddog','Bird dog','core','nessuno',0,{polsi:1,ginocchia:1},'lato',false,'A quattro zampe, allunga braccio e gamba opposti senza ruotare il bacino.'),
+ X('co-pallof','Pallof press con elastico','core','attrezzi',0,{},'lato',false,'Elastico di lato, spingi le mani in avanti e resisti alla rotazione.'),
+ // spalle laterali (V per lo skinny fat)
+ X('la-bott','Alzate laterali con bottiglie','laterali','nessuno',0,{spalle:1},'rip',false,'Bottiglie d\'acqua piene, alza fino all\'altezza delle spalle, gomiti morbidi.'),
+ X('la-db','Alzate laterali con manubri','laterali','attrezzi',0,{spalle:1},'rip',false,'Spalle più larghe fanno sembrare la vita più stretta: fondamentale per lo skinny fat.',['palestra-alzate-laterali']),
+ X('la-cavo','Alzate laterali al cavo','laterali','palestra',0,{spalle:1},'lato',false,'Cavo basso dal lato opposto, alza fino alla spalla con tensione continua.'),
+ // braccia
+ X('br-curl-zaino','Curl con zaino','braccia','nessuno',0,{gomiti:1,polsi:1},'rip',false,'Gomiti fermi lungo i fianchi, sali e scendi piano.'),
+ X('br-dip','Dip sulla sedia','braccia','nessuno',0,{spalle:2,gomiti:2,polsi:1},'rip',false,'Mani sul bordo di una sedia stabile, scendi finché i gomiti sono a 90°.',['casa-dip-sulla-sedia']),
+ X('br-curl-db','Curl con manubri','braccia','attrezzi',0,{gomiti:1,polsi:1},'rip',false,'Gomiti fermi, ruota il polso verso l\'alto salendo.',['palestra-curl-manubri-push-down-ai-cavi']),
+ X('br-pushdown','Push-down ai cavi','braccia','palestra',0,{gomiti:1},'rip',false,'Gomiti fermi ai fianchi, spingi la corda in basso.'),
+ // polpacci
+ X('pc-cl','Alzate sulle punte','polpacci','nessuno',0,{caviglie:1},'rip',false,'Su un gradino, sali in punta e scendi lentamente sotto il livello del gradino.'),
+ X('pc-db','Alzate sulle punte con manubri','polpacci','attrezzi',0,{caviglie:1},'rip',false,'Un manubrio per mano, pausa di 1 secondo in alto.'),
+ X('pc-macchina','Calf raise alla macchina','polpacci','palestra',0,{caviglie:1},'rip',false,'Scendi in allungamento completo, pausa in alto.'),
+];
+const EXBY=Object.fromEntries(EX.map(x=>[x.id,x]));
+const LIV={base:'principiante',medio:'intermedio',esperto:'esperto'};
+const DOVE={casa:'casa senza attrezzi',attrezzi:'casa con manubri o elastici',palestra:'palestra'};
+const MOV_N={squat:'gambe',cerniera:'femorali',mono:'gambe su una gamba',spintaO:'petto',spintaV:'spalle',tirataO:'dorso',tirataV:'dorso',glutei:'glutei',core:'addome',laterali:'spalle',braccia:'braccia',polpacci:'polpacci'};
+// movimento sostitutivo quando un dolore toglie tutte le varianti
+const MOV_ALT={squat:['mono','glutei'],cerniera:['glutei','core'],mono:['glutei','squat'],spintaO:['spintaV','core'],spintaV:['spintaO','laterali'],tirataO:['tirataV','core'],tirataV:['tirataO','core'],glutei:['core'],core:['glutei'],laterali:['tirataO','core'],braccia:['core'],polpacci:['core']};
+const SESS={A:['squat','spintaO','tirataO','cerniera','laterali','core','braccia'],B:['mono','spintaV','tirataV','glutei','laterali','core','polpacci'],
+  alta:['spintaO','tirataO','spintaV','tirataV','laterali','braccia','core'],bassa:['squat','cerniera','mono','glutei','polpacci','core','core']};
+const DAYS_OF={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,4,5]};
+// profilo con i valori di partenza per i campi dell'allenamento
+function trainProfile(p){ const q=p||{}; return {...q, liv:LIV[q.liv]?q.liv:'base', dove:DOVE[q.dove]?q.dove:'casa', gg:[2,3,4,5].includes(+q.gg)?+q.gg:3, min:[30,45,60,75].includes(+q.min)?+q.min:45}; }
+function buildProgram(p0,pains){
+  const p=trainProfile(p0), P=pains||{}, lvl={base:0,medio:1,esperto:2}[p.liv], tier={casa:0,attrezzi:1,palestra:2}[p.dove], eqT={nessuno:0,attrezzi:1,palestra:2};
+  const nEx={30:4,45:5,60:6,75:7}[p.min], heavy=p.obj==='ricomp'||p.obj==='su', note=[];
+  const blockedBy=x=>Object.keys(P).find(z=>P[z]==='forte'?(x.art[z]||0)>=1:P[z]==='lieve'?(x.art[z]||0)>=2:false);
+  // candidati per un movimento: attrezzi disponibili e livello adatto; prima quelli del proprio livello di attrezzatura
+  const cands=m=>EX.filter(x=>x.mov===m&&eqT[x.eq]<=tier&&x.liv<=lvl).sort((a,b)=>(eqT[b.eq]-eqT[a.eq])||(b.liv-a.liv));
+  const sr=(x,main)=>{ const sets=lvl===2?(main?4:3):lvl===1?3:(main?3:2);
+    if(x.unit==='s') return `${sets} × ${['20–30','30–45','45–60'][lvl]} s`;
+    // a corpo libero servono più ripetizioni per lo stesso stimolo
+    const reps=main?(x.eq==='nessuno'&&tier===0&&(x.mov==='squat'||x.mov==='cerniera')?'12–20':heavy?'6–12':'8–15'):'10–15';
+    return `${sets} × ${reps}${x.unit==='lato'?' per lato':''}`; };
+  const session=(key,variant)=>{
+    let movs=SESS[key].slice();
+    // skinny fat: le spalle laterali entrano anche nelle sessioni corte
+    if(p.obj==='ricomp'&&movs.includes('laterali')){ movs=movs.filter(m=>m!=='laterali'); movs.splice(3,0,'laterali'); }
+    movs=movs.slice(0,nEx);
+    const used=new Set(), ex=[];
+    movs.forEach(m=>{
+      const all=cands(m).filter(x=>!used.has(x.id)), top=all.filter(x=>all.length&&x.eq===all[0].eq), ideal=top.length?top[variant%top.length]:null;
+      let pick=null, why='';
+      const ok=all.filter(x=>!blockedBy(x));
+      if(ideal&&!blockedBy(ideal)) pick=ideal;
+      else if(ok.length){ pick=ok[variant%ok.length]; why=ideal?blockedBy(ideal):''; }
+      else { for(const m2 of MOV_ALT[m]||[]){ const o=cands(m2).filter(x=>!used.has(x.id)&&!blockedBy(x)); if(o.length){ pick=o[0]; why=ideal?blockedBy(ideal):''; break; } } }
+      if(!pick) return;
+      used.add(pick.id); const main=pick.main;
+      ex.push([pick.n, sr(pick,main), pick.cue, pick.id, why||'']);
+    });
+    if(!ex.length){ const db=EXBY['co-deadbug']; ex.push([db.n, sr(db,false), db.cue, db.id, '']); }
+    if(ex.length<movs.length) note.push('Alcuni movimenti sono stati tolti per i dolori che hai segnalato: la sessione è più corta.');
+    return ex;
+  };
+  const plan=p.gg<=3?[['A',0,'Scheda A'],['B',0,'Scheda B']]:[['alta',0,'Parte alta A'],['bassa',0,'Parte bassa A'],['alta',1,'Parte alta B'],['bassa',1,'Parte bassa B']].concat(p.gg===5?[['A',1,'Total body']]:[]);
+  const s=plan.map(([k,v,n])=>{ const ex=session(k,v); return {n, d:[...new Set(ex.map(e=>MOV_N[EXBY[e[3]].mov]))].join(', ').replace(/^./,c=>c.toUpperCase()), ex}; });
+  const days=DAYS_OF[p.gg], short=p.gg<=3?['A','B']:['Alta','Bassa','Alta','Bassa','Tutto'];
+  const order=p.gg<=3?days.map((_,i)=>i%2):days.map((_,i)=>i);
+  const walk=(days[days.length-1]+1)%7, DN=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
+  const week=DN.map((dn,i)=>{ const j=days.indexOf(i); return [dn, j>=0?short[order[j]]:i===walk?'Passi':'']; });
+  const forti=Object.keys(P).filter(z=>P[z]==='forte'), lievi=Object.keys(P).filter(z=>P[z]==='lieve');
+  if(forti.length) note.unshift(`Dolore forte a: ${forti.map(z=>ZONE[z].toLowerCase()).join(', ')}. Gli esercizi che caricano queste zone sono tolti: fatti vedere da un medico o da un fisioterapista e fermati se il dolore aumenta.`);
+  if(lievi.length) note.unshift(`Dolore lieve a: ${lievi.map(z=>ZONE[z].toLowerCase()).join(', ')}. Gli esercizi che le caricano molto sono cambiati con versioni più leggere.`);
+  return { t:'La tua scheda', sub:`${p.gg} giorni · ${p.min} min · ${DOVE[p.dove]} · ${LIV[p.liv]}`, week, days, s, order,
+    prog: tier? 'Quando completi tutte le serie al massimo delle ripetizioni, aumenta il peso di poco (2–2,5 kg per i grandi esercizi, il manubrio successivo per gli altri).'
+      : 'Quando fai il numero massimo di ripetizioni in tutte le serie, passa alla versione più difficile: piegamenti dal pavimento, squat bulgaro con zaino, scendere in 3 secondi.',
+    note:[...new Set(note)] };
+}
 function parseSR(sr){
   const m=String(sr).match(/^(\d+)\s*×\s*(.*)$/); if(!m) return {sets:1,min:null,max:null,unit:'rip'};
   const rest=m[2], unit=/\d\s*s\b/.test(rest)?'s':'rip';

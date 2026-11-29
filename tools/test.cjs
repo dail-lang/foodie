@@ -475,18 +475,18 @@ test('piatti specifici vincono sull\'ingrediente', async p => {
     ['Gnocchi al pomodoro', 'Risotto alla zucca', 'Insalata di farro', 'Caffè d\'orzo', 'Birra analcolica', 'Purè di patate', 'Crêpe salata', 'Torta salata o quiche', 'Noodles saltati', 'Involtini primavera']);
 });
 
-test('petto di pollo con patate: due cibi', async p => { assertEq(await ev(p, () => analyzeFood('150 g petto di pollo con patate al forno').items.map(i => i.food.n)), ['Petto di pollo', 'Patate al forno']); });
+test('petto di pollo con patate: due cibi', async p => { assertEq(await ev(p, () => analyzeFood('150 g petto di pollo con patate al forno').items.map(i => i.food.n)), ['Petto di pollo cotto', 'Patate al forno']); });
 
 /* ---------- Revisione piatti comuni ---------- */
 const PIN = [
-  ['pollo e patate al forno', ['Pollo al forno con patate']], ['petto di pollo e patate lesse', ['Petto di pollo', 'Patate lesse']], ['pollo e patate fritte', ['Petto di pollo', 'Patatine fritte']],
+  ['pollo e patate al forno', ['Pollo al forno con patate']], ['petto di pollo e patate lesse', ['Petto di pollo cotto', 'Patate lesse']], ['pollo e patate fritte', ['Petto di pollo cotto', 'Patatine fritte']],
   ['insalata con tonno sott\'olio', ['Insalata', 'Tonno sott\'olio']], ['spinaci aglio e olio', ['Spinaci', 'Olio d\'oliva']], ['zucchine aglio olio', ['Zucchine']], ['spaghetti aglio e olio', ['Pasta aglio, olio e peperoncino']],
   ['spaghetti aglio olio e peperoncino', ['Pasta aglio, olio e peperoncino']], ['paccheri al ragù', ['Pasta al ragù']], ['tagliatelle alla carbonara', ['Carbonara']], ['linguine alle vongole', ['Spaghetti alle vongole']],
   ['mezze maniche cacio e pepe', ['Amatriciana']], ['orecchiette al ragù', ['Pasta al ragù']], ['orecchiette con le cime di rapa', ['Pasta con broccoli o cime di rapa']], ['orecchiette', ['Pasta (peso da cruda)']],
   ['spiedini di verdure', ['Verdure miste']], ['spiedini di carne', ['Souvlaki o spiedini']], ['uova lesse', ['Uova']], ['lasagne gratinate', ['Lasagne']], ['verdure gratinate', ['Verdure gratinate']],
   ['il secondo caffè', ['Caffè espresso']], ['secondo di pesce', ['Pesce bianco']], ['mousse di tonno', ['Tonno sott\'olio']], ['frappe di carnevale', ['Chiacchiere']], ['cipolline in agrodolce', ['Cipolla e porro'.replace('Cipolla e porro', 'Verdure miste')]],
   ['pollo al forno', ['Pollo arrosto']], ['mezze maniche alla carbonara', ['Carbonara']], ['fusilli al pomodoro', ['Pasta al pomodoro']], ['penne al pesto', ['Pasta al pesto']],
-  ['insalata con tonno', ['Insalata', 'Tonno sott\'olio']], ['pasta in brodo', ['Pastina in brodo']], ['orecchiette con salsiccia', ['Pasta (peso da cruda)', 'Salsiccia']], ['pasta 90 g', ['Pasta (peso da cruda)']], ['chili con carne e riso', ['Chili con carne', 'Riso (peso da crudo)']], ['pasta e fagioli', ['Zuppa di legumi']], ['150 g petto di pollo con patate al forno', ['Petto di pollo', 'Patate al forno']]
+  ['insalata con tonno', ['Insalata', 'Tonno sott\'olio']], ['pasta in brodo', ['Pastina in brodo']], ['orecchiette con salsiccia', ['Pasta (peso da cruda)', 'Salsiccia']], ['pasta 90 g', ['Pasta (peso da cruda)']], ['chili con carne e riso', ['Chili con carne', 'Riso (peso da crudo)']], ['pasta e fagioli', ['Zuppa di legumi']], ['150 g petto di pollo con patate al forno', ['Petto di pollo cotto', 'Patate al forno']]
 ];
 test('frasi comuni danno il piatto giusto', async p => {
   const bad = await ev(p, L => L.filter(([t, exp]) => JSON.stringify(analyzeFood(t).items.map(i => i.food.n)) !== JSON.stringify(exp)).map(([t]) => t + ' → ' + analyzeFood(t).items.map(i => i.food.n).join(' + ')), PIN);
@@ -502,10 +502,10 @@ test('fagottino di mele non è pain au chocolat', async p => { assert(await ev(p
 
 /* ---------- Pezzi giusti ---------- */
 const PIECE_REF = {
+  'toast prosciutto e formaggio': [120, 'Toast'], 'toast al prosciutto e formaggio': [120, 'Toast'], 'pacchetto di patatine': [25, 'busta piccola'], 'sacchetto di patatine': [25, 'busta piccola'], 'busta di patatine': [25, 'busta piccola'],
   'zucchero': [5, 'CREA'], 'birra': [330, 'CREA'], 'cornetto': [60, 'CREA'], 'brioche': [60, 'CREA'], 'croissant': [60, 'CREA'], 'cornetto crema': [60, 'CREA'],
   'cornetto cioccolato': [60, 'CREA'], 'cornetto marmellata': [60, 'CREA'], 'biscotti': [8, 'CREA'], 'biscotti secchi': [8, 'CREA'], 'biscotto': [8, 'CREA'], 'frollini': [10, 'CREA'],
-  'biscotti frollini': [10, 'CREA'], 'biscotti al cioccolato': [10, 'CREA'], 'gocciole': [10, 'etichetta'], 'pan di stelle': [10, 'etichetta'], 'fette biscottate': [9, 'CREA'], 'fetta biscottata': [9, 'CREA'],
-  'fette': [9, 'CREA'], 'yogurt': [125, 'CREA'], 'yogurt bianco': [125, 'CREA'], 'yogurt intero': [125, 'CREA'], 'yogurt greco': [170, 'CREA'], 'greco': [170, 'CREA'],
+  'biscotti frollini': [10, 'CREA'], 'biscotti al cioccolato': [10, 'CREA'], 'gocciole': [10, 'etichetta'], 'pan di stelle': [10, 'etichetta'], 'fette biscottate': [9, 'CREA'], 'fetta biscottata': [9, 'CREA'], 'yogurt': [125, 'CREA'], 'yogurt bianco': [125, 'CREA'], 'yogurt intero': [125, 'CREA'], 'yogurt greco': [170, 'CREA'], 'greco': [170, 'CREA'],
   'skyr': [170, 'CREA'], 'yogurt alla frutta': [125, 'CREA'], 'yogurt frutta': [125, 'CREA'], 'pane': [35, 'CREA'], 'pane bianco': [35, 'CREA'], 'rosetta': [60, 'USDA'],
   'baguette': [250, 'USDA'], 'pane integrale': [35, 'CREA'], 'pane di segale': [35, 'CREA'], 'pane ai cereali': [35, 'CREA'], 'piadina': [100, 'CREA'], 'piadina farcita': [250, 'CREA'],
   'piadina crudo': [250, 'CREA'], 'piadina prosciutto': [250, 'CREA'], 'crackers': [25, 'CREA'], 'cracker': [25, 'CREA'], 'grissini': [6, 'CREA'], 'grissino': [6, 'CREA'],
@@ -1374,7 +1374,7 @@ test('nutrienti: kcal e macro CREA in tabella', async p => {
 
 test('calcolatore: valori dalle tabelle CREA', async p => {
   assertEq(await ev(p, () => { const bad = FOODS.filter(f => f.crea).filter(f => { const x = foodMacros(FOOD_CREA[f.n]); return Math.abs(x.k - f.k) > 1; }).map(f => f.n);
-    const pollo = FOODS.find(f => f.n === 'Petto di pollo'), crudo = FOODS.find(f => f.n === 'Petto di pollo crudo');
+    const pollo = FOODS.find(f => f.n === 'Petto di pollo cotto'), crudo = FOODS.find(f => f.n === 'Petto di pollo crudo');
     return [bad, FOODS.filter(f => f.crea).length > 280, pollo.crea, !!(crudo && crudo.crea), !!(crudo && crudo.k < pollo.k), /USDA/.test(document.documentElement.innerHTML)]; }),
     [[], true, true, true, true, false]);
 });
@@ -1498,7 +1498,7 @@ test('revisione: "Mi fa male" funziona anche sui carichi leggeri (casa, rematore
   assertEq([r.now !== 'Rematore sotto il tavolo', after.includes('to-tavolo')], [true, false]);
 }, { seed: { 'pp.profile': REAL } });
 test('revisione: tortellini, gamberi, salmone e patate lesse con lo stato giusto', async p => {
-  assertEq(await ev(p, () => ['Tortellini o ravioli', 'Gamberi', 'Salmone', 'Patate lesse'].map(n => JSON.stringify(FOOD_CREA[n]))), ['"000880"', '"ch14293"', '"ch13354"', '"006515"']);
+  assertEq(await ev(p, () => ['Tortellini o ravioli', 'Gamberi cotti', 'Salmone cotto', 'Patate lesse'].map(n => JSON.stringify(FOOD_CREA[n]))), ['"000880"', '"ch14293"', '"ch13354"', '"006515"']);
 });
 test('revisione: fibre uguali nel voto e nei nutrienti', async p => {
   assertEq(await ev(p, () => { const k = todayKey(); log[k] = { items: rowsToItems(calcRows('una barretta proteica e 200 g di spinaci', {}, [])), water: 0 };
@@ -1533,6 +1533,91 @@ test('revisione: medaglia "Settimana completa" segue i giorni scelti; omega-3 se
 }, { seed: { 'pp.profile': { ...REAL, gg: 2 } } });
 test('revisione: una sola zona al singolare; riscaldamento senza zone con dolore forte', async p => {
   assertEq(await ev(p, () => { const a = buildProgram({ ...EXAMPLE }, { schiena: 'lieve' }).note.join(' '); store.set('dolori', { ginocchia: 'forte' }); return [/che la caricano molto/.test(a), stretchList('pre').some(x => /Squat lenti|Affondi/.test(x.n)), stretchList('post').some(x => /Quadricipiti/.test(x.n))]; }), [true, false, false]);
+});
+
+/* ---------- Controllo completo dei dati ---------- */
+test('controllo: ogni ingrediente ha dati', async p => {
+  assertEq(await ev(p, () => [R.filter(r => !r.tags.includes('mia') && recipeMacros(r).cov < .9).map(r => r.id), Object.entries(ING_CREA).filter(([, v]) => v == null).map(([k]) => k)]), [[], []]);
+});
+test('controllo: collegamenti con lo stato giusto', async p => {
+  assertEq(await ev(p, () => [ING_CREA['Polpo cotto'][0][1] > 100, ING_CREA['Formaggio a fette light'], R.find(r => r.id === 'porridge-mela').ing.some(i => /latte/i.test(i[0]))]), [true, 'ch558', false]);
+});
+
+test('controllo: ricette entro il 10% dagli ingredienti', async p => {
+  assertEq(await ev(p, () => R.filter(r => !r.tags.includes('mia')).filter(r => { const x = recipeMacros(r); return x.cov >= .9 && (Math.abs(x.k - r.k) / x.k > .1 || Math.abs(x.p - r.p) > Math.max(3, .15 * x.p)); }).map(r => r.id)), []);
+});
+test('controllo: numeri nei consigli coerenti con la ricetta', async p => {
+  assertEq(await ev(p, () => R.filter(r => { const t = String(r.h || '') + ' ' + r.n, k = t.match(/circa (\d+)\s*kcal/), lt = t.match(/meno di (\d+)\s*kcal/), g = t.match(/(\d+)\s*g di proteine/);
+    return (k && Math.abs(+k[1] - r.k) / r.k > .15) || (lt && r.k >= +lt[1]) || (g && Math.abs(+g[1] - r.p) / r.p > .15); }).map(r => r.id)), []);
+});
+
+test('controllo: cibi senza tabella coerenti con i loro macro', async p => {
+  assertEq(await ev(p, () => FOODS.filter(f => !f.crea && !f.prod && !f.mine && f.k > 20 && !/birra|vino|spritz|cocktail|amaro|liquor|limoncello|grappa|whisky|vodka|rum|gin|prosecco|sangria|mojito|negroni|aperol/i.test(f.n + ' ' + f.kw))
+    .filter(f => { const a = 4 * f.p + 4 * f.c + 9 * f.f + 2 * (f.fib || 0); return Math.abs(a - f.k) / f.k > .15; }).map(f => f.n + ' ' + f.k + '≠' + Math.round(4 * f.p + 4 * f.c + 9 * f.f))), []);
+});
+test('controllo: composizioni del calcolatore al massimo 105 g', async p => {
+  assertEq(await ev(p, () => Object.entries(FOOD_CREA).filter(([, m]) => Array.isArray(m) && m.reduce((s, x) => s + x[1], 0) > 105).map(([n]) => n)), []);
+});
+test('controllo: porzioni plausibili', async p => {
+  assertEq(await ev(p, () => FOODS.filter(f => !f.prod && !f.mine).filter(f => !(f.por >= 1 && f.por <= 600) || (f.pz && !(f.pz >= 1 && f.pz <= 700))).map(f => f.n + ' ' + f.por + '/' + f.pz)), []);
+});
+
+test('controllo: una fetta di pane è pane', async p => {
+  assertEq(await ev(p, () => ['una fetta di pane', 'due fette di pane integrale', '2 fette biscottate'].map(t => { const r = calcRows(t, {}, [])[0]; return r.food.n + ' ' + Math.round(r.g); })), ['Pane bianco 35', 'Pane integrale 70', 'Fette biscottate 18']);
+});
+test('controllo: un cucchiaio d\'olio pesa uguale ovunque', async p => {
+  assertEq(await ev(p, () => [CUCCH_G["Olio extravergine d'oliva"], calcRows("un cucchiaio di olio", {}, [])[0].g, /1 cucchiaio d'olio = 10 g/.test(document.documentElement.innerHTML)]), [10, 10, true]);
+});
+
+test('controllo: nessun valore fuori scala nei cibi usati', async p => {
+  assertEq(await ev(p, () => { const used = new Set(); Object.values(ING_CREA).concat(Object.values(FOOD_CREA)).forEach(m => { if (typeof m === 'string') used.add(m); else if (Array.isArray(m)) m.forEach(x => used.add(x[0])); });
+    const I = k => NUT_KEYS.indexOf(k), out = [];
+    const rules = [['vC', 200, /peperon|prezzemol|kiwi|ribes|peperoncin/i], ['na', 2500, /sal[ae]|salamoia|dado|soia|olive|acciug|formagg|parmig|grana|pecorin|bresaola|prosciut|salame|ketchup|maionese|pangrattato|cracker|patatine|senape/i],
+      ['fe', 15, /cacao|fegato|lenticch|ceci|fagiol|soia|quinoa|sesamo|zucca|lino|chia|cocco/i], ['b12', 30, /fegato|vongol|cozz|ostric/i], ['vD', 25, /salmone|sgombro|aringa|sardin|tonno|anguilla/i],
+      ['i', 300, /merluzz|nasell|cozz|alga|pesce|baccal/i], ['vA', 2000, /fegato|carot|patata dolce|zucca|spinac|cavolo/i]];
+    used.forEach(c => { const d = NUTDB[c]; if (!d) return; rules.forEach(([k, max, ok]) => { const v = d.v[I(k)]; if (v != null && v > max && !ok.test(d.n)) out.push(c + ' ' + d.n + ' ' + k + '=' + v); }); });
+    return out; }), []);
+});
+
+/* ---------- Controllo: correzioni della revisione ---------- */
+test('rev dati: unità scritte a parole (un etto, mezzo chilo, un litro, un quarto)', async p => {
+  assertEq(await ev(p, () => ['un etto di prosciutto cotto', 'mezzo etto di bresaola', 'un etto di pasta', 'un kg di mele', 'mezzo chilo di fragole', 'mezzo litro di latte', "un litro d'acqua", '2 hg di pasta'].map(t => Math.round(calcRows(t, {}, [])[0].g))), [100, 50, 100, 1000, 500, 500, 1000, 200]);
+  assertEq(await ev(p, () => { const r = calcRows('un quarto di pizza', {}, [])[0]; return [Math.abs(r.g - r.food.por / 4) < 2, r.label.startsWith('¼ pizza')]; }), [true, true]);
+});
+test('rev dati: ogni parola chiave porta al suo cibo (pesca non è pesce)', async p => {
+  assertEq(await ev(p, () => { const bad = []; FOODS.filter(f => !f.prod && !f.mine).forEach(f => f.kw.split('|').filter(k => !/\s/.test(k) && k.length >= 4).forEach(k => { const it = analyzeFood('1 ' + k).items[0]; if (!it || !it.food.kw.split('|').includes(k)) bad.push(k + '→' + (it && it.food.n)); })); return bad; }), []);
+  assertEq(await ev(p, () => [calcRows('una pesca', {}, [])[0].food.n, calcRows('una fetta di parmigiana', {}, [])[0].food.n]), ['Frutta fresca', 'Parmigiana di melanzane']);
+});
+test('rev dati: i piani salvati prima dei nuovi dati si rifanno', async p => {
+  assertEq(await ev(p, () => [plan.dv === DATA_V, plan.days.every(d => { const t = SLOTS.reduce((s, [sl]) => s + byId[d[sl].id].k * d[sl].x, 0); return Math.abs(t / calc(profile).target - 1) < .2; })]), [true, true]);
+}, { seed: { 'pp.profile': REAL, 'pp.plan': { days: Array.from({ length: 7 }, () => ({ colazione: { id: 'yogurt-bosco', x: 2 }, pranzo: { id: 'farro-ceci', x: 2 }, cena: { id: 'salmone-patate', x: 2 }, spuntino: { id: 'mela-forno', x: 2 } })), target: 2000 } } });
+test('rev dati: kcal della ricetta uguali a quelle dei suoi ingredienti', async p => {
+  assertEq(await ev(p, () => R.filter(r => !r.tags.includes('mia')).filter(r => { const x = recipeMacros(r); return x.cov >= .9 && Math.abs(Math.round(x.k) - r.k) > 1; }).map(r => r.id)), []);
+});
+test('rev dati: numeri nei consigli uguali alla scheda', async p => {
+  assertEq(await ev(p, () => R.filter(r => { const t = String(r.h || '') + ' ' + r.n + ' ' + r.s.join(' '); const bad = (re, v, tol) => [...t.matchAll(re)].some(m => !/(meno di|più di|supera|oltre|fino a|sotto|almeno|classica|una fetta di)\s*(le\s*)?$/i.test(t.slice(Math.max(0, m.index - 22), m.index)) && Math.abs(+m[1] - v) > tol);
+    return bad(/(\d+)\s*kcal/g, r.k, Math.max(3, r.k * .05)) || bad(/(\d+)\s*g di proteine/g, r.p, 1); }).map(r => r.id)), []);
+});
+test('rev dati: stesso cibo, stessi numeri tra ricette, calcolatore e tabelle', async p => {
+  assertEq(await ev(p, () => [JSON.stringify(FOOD_CREA[calcRows('170 g di skyr', {}, [])[0].food.n]), ['Petto di pollo cotto', 'Salmone cotto', 'Gamberi cotti'].every(n => FOODS.some(f => f.n === n)), PSRC.filter(([n]) => /pollo|tacchino|manzo|merluzzo|salmone|gamberi/i.test(n)).every(([n]) => /crud/.test(n)), /pesati crudi/.test(document.documentElement.innerHTML)]), ['"ch71"', true, true, true]);
+});
+test('rev dati: cucchiai e cucchiaini coerenti con i consigli', async p => {
+  assertEq(await ev(p, () => { const G1 = t => calcRows(t, {}, []).map(r => [r.food.n, Math.round(r.g)]); return [G1('un cucchiaino di nutella')[0][1], G1('un cucchiaio di nutella')[0][1], G1('un cucchiaino di miele')[0][1], G1('un cucchiaio di miele')[0][1], /cucchiaio pieno ne contiene 20 g/.test(TIPS.map(t => t.b).join(' '))]; }), [15, 20, 7, 20, true]);
+});
+test('rev dati: "80 g di pasta al …" coerenti con la composizione del piatto', async p => {
+  assertEq(await ev(p, () => ['Pasta al pomodoro', 'Pasta al pesto', 'Pasta in bianco', 'Carbonara', 'Insalata di riso', 'Risotto'].filter(n => { const r = calcRows('80 g di ' + n.toLowerCase(), {}, [])[0], m = FOOD_CREA[n], dryK = { '000805': 341, '000855': 330, '000135': 367, '000105': 334, '000115': 341 };
+    const part = m.find(x => dryK[x[0]]); const expect = 80 * dryK[part[0]] / (part[1] / 100) / NUTDB[part[0]].m[0] * r.food.k / 100; return Math.abs(r.k - expect) / expect > .08; })), []);
+});
+test('rev dati: porzioni e piatti che prima sbagliavano', async p => {
+  assertEq(await ev(p, () => { const G1 = t => calcRows(t, {}, []).map(r => [r.food.n, Math.round(r.g)]); return [G1('un pacchetto di patatine')[0][0], G1('una fetta di anguria')[0][1] >= 150, G1('una pallina di gelato')[0][1], G1('un piatto di pasta con le vongole').length, G1('un toast prosciutto e formaggio').map(x => x[0]).join('+'), G1('una porzione di sushi da 8 pezzi')[0][1], FOODS.find(f => f.n === 'Carciofi cotti').k > 80, JSON.stringify(FOOD_CREA['Carbonara']).includes('110310')]; }),
+    ['Patatine in busta', true, 50, 1, 'Toast', 240, true, true]);
+});
+test('rev dati: anche con tante calorie i giorni del piano arrivano all\'obiettivo', async p => {
+  assertEq(await ev(p, () => { profile = { sesso: 'm', eta: 28, peso: 95, alt: 188, att: 'intenso', obj: 'su', dieta: 'onni' }; const T = calc(profile).target; let low = 0; for (let k = 0; k < 10; k++) { makePlan(); plan.days.forEach(d => { const t = SLOTS.reduce((s, [sl]) => s + byId[d[sl].id].k * d[sl].x, 0); if (t < .9 * T) low++; }); } return low; }), 0);
+});
+test('rev dati: testi delle ricette veri (cookies, quadratini)', async p => {
+  assertEq(await ev(p, () => { const c = R.find(r => r.id === 'cookies-proteici'), q = R.find(r => r.id === 'cioccolato-noci');
+    return [/proteic/i.test(c.n) && c.p * 4 / c.k < .2, /tre ingredienti/i.test(c.h) && c.ing.length !== 3, /due quadratini/i.test(q.s.join(' '))]; }), [false, false, false]);
 });
 
 module.exports = { test, ev, assert, assertEq, keyOf, REAL };

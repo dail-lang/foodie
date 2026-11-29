@@ -1,4 +1,6 @@
 # Collegamenti ingredienti/cibi di Foodie → alimenti CREA (codice) o composizioni [[codice, grammi per 100 g], ...].
+# Polpo cotto: 160 g di crudo per 100 g di cotto (perde ~40% d'acqua). Tortillas di mais: 60% farina di mais.
+# Pesce spada: tonno, il pesce più simile presente nelle tabelle.
 # 'chNNN' = alimento della Banca dati svizzera (USAV) quando CREA non lo ha. None = nessun dato. [] = quantità trascurabile (spezie, lievito, caffè).
 # Equivalenti: quando CREA non ha l'alimento ma uno nutrizionalmente quasi uguale (es. skyr → yogurt greco 0%).
 
@@ -31,48 +33,49 @@ ING = {
  'Cioccolato fondente 85%': '203020', 'Cracker integrali': '001030', 'Edamame sgusciati (surgelati)': 'ch14160',
  "Farina d'avena": '000200', 'Lievito per dolci': [], 'Banana congelata a rondelle': '007510',
  'Biscotti secchi integrali': '000910', 'Farina integrale': '000240',
- 'Lievito istantaneo per torte salate': [], 'Mozzarella light': [['164820', 60], ['150030', 40]], 'Rucola': '005460',
+ 'Lievito istantaneo per torte salate': [], 'Mozzarella light': [['164820', 30], ['ch71', 30], ['ch558', 40]], 'Rucola': '005460',
  'Corn flakes senza zucchero': '003020', 'Albume': '182010', 'Pasta integrale corta': '000850',
  'Fiocchi di latte': '170010', 'Savoiardi': '215000', 'Caffè': [], 'Fagioli neri cotti': '004105',
  'Uova (sbattute)': '181100', 'Datteri denocciolati': '007630', 'Pera': '007265',
  'Bevanda di soia': '509010', 'Lamponi (anche surgelati)': '007740', 'Cocco rapè': '007530',
  'Mango': '007590', 'Granola fatta in casa': [['003030', 60], ['008540', 20], ['210010', 20]],
  'Semi di zucca': 'ch276', 'Peperoni': '005600', 'Salmone affumicato': '122410', 'Mirtilli': '007760',
- 'Burro di mandorle': '008540', 'Skyr': '150030', 'Salmone fresco abbattuto': '122400',
- 'Semi di sesamo': 'ch280', 'Cipolla': '005300', 'Piselli': '004700', 'Tortillas di mais': None,
+ 'Burro di mandorle': '008540', 'Skyr': 'ch71', 'Salmone fresco abbattuto': '122400',
+ 'Semi di sesamo': 'ch280', 'Cipolla': '005300', 'Piselli': '004700', 'Tortillas di mais': [['000260', 60]],
  'Macinato di tacchino': '106710', 'Pangrattato integrale': '000570', 'Spaghetti integrali': '000850',
  'Pangrattato': '000570', 'Pomodori secchi': 'ch13463', 'Pistacchi': '008600', 'Fagioli rossi cotti': '004105',
  'Farro perlato': '000020', 'Controfiletto di manzo': '101190', 'Grana': '162410',
- 'Funghi champignon': '006000', 'Farro': '000020', 'Pesce spada': None, 'Ananas': '007460',
+ 'Funghi champignon': '006000', 'Farro': '000020', 'Pesce spada': '123500', 'Ananas': '007460',
  'Zucca': '005720', 'Lenticchie rosse secche': '004500', 'Filetti di orata': '121720',
  'Sfoglie per lasagne': '000870', 'Gnocchi di patate': '006590', 'Noodles di riso': '000100',
- 'Germogli di soia': '005350', 'Arachidi': '008500', 'Tortillas integrali': None,
+ 'Germogli di soia': '005350', 'Arachidi': '008500', 'Tortillas integrali': '000590',
  'Lattuga romana': '005410', 'Fragole': '007730', 'Semi di lino macinati': 'ch277', 'Mais per popcorn': '000060',
  'Agar agar': [], 'Barbabietola cotta': '005065', 'Tahina': 'ch408', 'Bevanda di avena': 'ch14114',
  'Curcuma in polvere': [], 'Zenzero fresco': [], 'Sardine (filetti)': '122800', 'Cavolo nero': 'ch13400',
  'Bietola': '005080', 'Tè verde': [], 'Cavolfiore': '005160', 'Panino integrale': '000550',
  'Muesli senza zucchero': '003040', 'Pesca': '007290', 'Bagel integrale': '000550',
  'Formaggio spalmabile light': '170510', 'Melanzane': '005500', 'Filetti di branzino': '123220',
- 'Fesa di manzo a straccetti': '101160', 'Riso venere precotto': '000140', 'Polpo cotto': '127150',
+ 'Fesa di manzo a straccetti': '101160', 'Riso venere precotto': '000140', 'Polpo cotto': [['127150', 160]],
  'Bresaola': '110020', 'Cavolo riccio': 'ch13400', 'Grissini integrali': '002000', 'Farina di ceci': '004000',
- 'Formaggio a fette light': '170510', 'Senape': [], 'Sovracosce di pollo senza pelle': '106610',
+ 'Formaggio a fette light': 'ch558', 'Senape': [], 'Sovracosce di pollo senza pelle': '106610',
  'Nocciole': '008550', 'Fette biscottate integrali': '001510',
 }
 # grammi per unità
 PZ_G = {'Uova': 55, 'Tortillas di mais': 30, 'Tortillas integrali': 60}
-CUCCH_G = {"Olio extravergine d'oliva": 13.5, 'Olio di sesamo': 13.5, 'Salsa di soia (tamari)': 16}
+# un cucchiaio d'olio = 10 g, la porzione standard LARN (uguale nel calcolatore e nella scheda ricetta)
+CUCCH_G = {"Olio extravergine d'oliva": 10, 'Olio di sesamo': 10, 'Salsa di soia (tamari)': 16}
 
 # Alimento CREA → alimento della Banca dati svizzera usato per i valori che CREA non ha.
 # n = stesso alimento; (n, 'k') = stato diverso (es. crudo → cotto): valori scalati sulle calorie CREA.
-# Assente = solo dati CREA. Scelto a mano per tutti gli alimenti usati dall'app; dove la Svizzera non
+# Assente = solo dati CREA (anche quando l'unico svizzero simile è un alimento diverso: biscotti, olive nere). Scelto a mano per tutti gli alimenti usati dall'app; dove la Svizzera non
 # ha l'alimento si usa il più simile (sgombro → sardina, orata/spigola → pesce medio, polpo/seppia → calamaro).
 CH_FIX = {
- '000020': 1041, '000025': (1041, 'k'), '000045': 423, '000046': 14191, '000060': 425, '000070': 632,
+ '000020': 1041, '000025': (1041, 'k'), '000045': 423, '000046': 14191, '000060': 424, '000070': 632,
  '000076': 1619, '000090': 429, '000096': 13394, '000097': 13396, '000100': 427, '000110': 428,
  '000130': 427, '000135': 1066, '000140': 428, '000200': 198, '000240': 206, '000260': 425,
  '000510': 830, '000550': 821, '000570': 750, '000590': 844, '000710': 14158, '000720': 1535,
  '000800': 800, '000805': 1063, '000850': 801, '000855': 1064, '000870': 799, '000871': 1062,
- '000875': 13489, '000885': 13462, '000900': 875, '000910': 875, '000950': 929, '001020': 950,
+ '000875': 13489, '000885': 13462,  '001020': 950,
  '001030': 918, '001510': 929, '002000': 14213, '002500': 10406, '002510': 836, '003020': 940,
  '003030': 198, '003040': 943, '004000': 439, '004005': 1059, '004105': 13388, '004115': (13388, 'k'),
  '004205': 13388, '004310': 353, '004500': 370, '004505': 1060, '004700': 369, '004706': (369, 'k'),
@@ -86,7 +89,7 @@ CH_FIX = {
  '007520': 284, '007530': 742, '007570': 395, '007590': 396, '007630': 384, '007730': 385,
  '007740': 390, '007760': 389, '008001': 405, '008010': 576, '008040': 605, '008060': 397,
  '008500': 14238, '008525': (272, 'k'), '008540': 273, '008550': 270, '008560': 271, '008590': 283,
- '008600': 274, '008810': 493, '008820': 492, '008930': 1130, '009010': 751, '009210': 591,
+ '008600': 274, '008820': 492, '008930': 1130, '009010': 751, '009210': 591,
  '009690': 14107, '101120': 648, '101130': 34, '101160': 640, '101180': 34, '101190': 30,
  '101260': 38, '101520': 660, '104020': 1110, '104029': 13304, '106210': 26, '106213': 13276,
  '106251': 13309, '106500': 22, '106610': 26, '106710': 713, '106850': 713, '106856': 13275,
